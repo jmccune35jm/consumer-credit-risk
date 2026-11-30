@@ -1,6 +1,6 @@
 # Leakage assessment
 
-Status: written from the UCI column definitions and from the acquired workbook's schema. No association between a predictor and the target was estimated. No outcome count was computed inside the development, calibration, or holdout partition.
+Status: written from the UCI column definitions, the acquired workbook's schema, and the Phase 3 development-sample analysis. Associations with the target in `reports/exploratory_analysis.md` use development rows only. Calibration and holdout outcomes were not tabulated.
 
 ## Partition leakage
 
@@ -32,11 +32,15 @@ September's repayment status, bill, and payment are the latest of those fields. 
 
 ## Demographics and proxies
 
-`SEX`, `EDUCATION`, `MARRIAGE`, and `AGE` are excluded from the primary predictors and kept for a later audit. Exclusion removes the direct path. It does not remove indirect paths through the limit, the bills, the payments, or the repayment codes. An audit that is used to change the primary feature set after seeing the holdout would leak. The audit has not been run.
+`SEX`, `EDUCATION`, `MARRIAGE`, and `AGE` are excluded from the primary predictors and kept for a fairness audit. Exclusion removes the direct path. It does not remove indirect paths through the limit, the bills, the payments, or the repayment codes. The development-sample audit is in the exploratory report. It did not add these fields to the prospective feature sets. An audit that is used to change the primary feature set after seeing the holdout would leak.
 
 ## Codes that could be mistaken for missing data
 
 Education values 0, 5, and 6, marriage value 0, and repayment values -2 and 0 are in the file and are not in the UCI legend. Replacing them with a missing-value code, or with the modal legitimate code, would be a transformation estimated from the sample. That transformation is not applied. If a later phase encodes them, the encoder is fit on development rows only.
+
+## Development-sample screening
+
+Phase 3 computed default prevalence, rank and mean comparisons, chi-square tests, correlations, variance inflation factors, and information values on the development indices. The partition file was read and its bytes were checked after the run. It was not rewritten. The screening did not revise the prospective H1 or H2 sets. Weight-of-evidence tables from the full development sample are not to be reused inside a later cross-validation fold.
 
 ## What was not found
 

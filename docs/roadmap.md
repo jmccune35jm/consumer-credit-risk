@@ -1,6 +1,6 @@
 # Roadmap
 
-Phase 1 was conditionally approved. Phase 2 has acquired the UCI Default of Credit Card Clients workbook and is awaiting human review before exploratory analysis. No model has been estimated.
+Phase 1 was conditionally approved. Phase 2 was approved. Phase 3 has analyzed the development sample and is awaiting human review before any probability model is fit. No probability-of-default model has been estimated.
 
 Each phase below has an exit condition. An exit condition is a gate on the work, not a result that has already been produced.
 
@@ -24,7 +24,7 @@ Exit criteria:
 
 ## Phase 2 — Dataset acquisition and validation
 
-Status: complete locally, awaiting human review before Phase 3. The primary file is UCI dataset 350. Home Credit was not downloaded.
+Status: approved. The primary file is UCI dataset 350. Home Credit was not downloaded.
 
 Entry condition: Phase 1 conditionally accepted.
 
@@ -46,20 +46,20 @@ Exit criteria:
 
 ## Phase 3 — Exploratory statistical analysis
 
-Status: awaiting human review. Not started.
+Status: complete locally, awaiting human review before Phase 4. The report uses the development partition only. Validation and holdout outcomes were not read.
 
 Entry condition: Phase 2 exit criteria met.
 
-Describe the named partitions. Report missingness, marginal distributions, and the target rate as descriptions of those partitions. Any association with the target that is used to keep or drop a column is computed on the training indices only. A stability comparison between training and validation may be reported and is not a reason to refit on the pooled sample.
+The development sample is described in `reports/exploratory_analysis.md`. Associations with the target were computed on the development indices only. The prospective H1 and H2 feature sets were not revised from those associations. Exploratory candidate features are labeled as such in `docs/feature_dictionary.md`.
 
-Notebooks may be used as a scratch pad. A number the project reports is computed from `src/credit_risk` and covered by a test. Plots, if saved, go to `artifacts/`.
+Regenerate the report with `python -m credit_risk.statistics.report`.
 
 Exit criteria:
 
-- [ ] Descriptions are tied to a named partition
-- [ ] Feature screening, if any, uses the training indices only
-- [ ] No out-of-sample model metric is reported
-- [ ] No coefficient is estimated
+- [x] Descriptions are tied to the development partition
+- [x] Feature screening uses the development indices only
+- [x] No out-of-sample model metric is reported
+- [x] No probability-of-default coefficient is estimated
 
 ## Phase 4 — Mathematical model development
 

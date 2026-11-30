@@ -1,7 +1,7 @@
 """Feature engineering.
 
-The estimation contract is documented in ``engineering.py``. No encoding
-is implemented.
+Exploratory formulas live in ``financial.py``. The estimation contract for
+later cross-validation is documented in ``engineering.py``.
 """
 
 from credit_risk.features.engineering import IMPLEMENTATION_STATUS, SCHEDULED_PHASE

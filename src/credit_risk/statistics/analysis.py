@@ -1,7 +1,7 @@
 """Exploratory summaries, once a dataset exists.
 
-The credit-card workbook can be checked for schema and keys. No
-exploratory summary of a partition has been computed.
+Development-sample summaries are implemented in ``development.py``.
+Validation and holdout outcomes are not read.
 
 Marginal distributions, missingness, and the target rate will be computed
 on a named partition and reported as descriptions of that partition.
@@ -17,6 +17,6 @@ on the pooled sample. Neither statistic has been computed.
 """
 
 SCHEDULED_PHASE = "Exploratory statistical analysis"
-IMPLEMENTATION_STATUS = "not_implemented"
+IMPLEMENTATION_STATUS = "development_sample_only"
 
 __all__ = ["IMPLEMENTATION_STATUS", "SCHEDULED_PHASE"]

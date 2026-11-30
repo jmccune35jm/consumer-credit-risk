@@ -1,6 +1,6 @@
 # Consumer Credit Risk Modeling
 
-Status: Phase 2 is complete and is awaiting review before Phase 3. The dataset is the UCI Default of Credit Card Clients file (dataset 350, CC BY 4.0). The workbook is stored untracked under `data/raw/`. No model has been estimated. No metric in this repository is a fitted credit-risk result.
+Status: Phase 3 exploratory analysis is complete on the development sample and is awaiting review before any model is fit. The dataset is the UCI Default of Credit Card Clients file (dataset 350, CC BY 4.0). The workbook is stored untracked under `data/raw/`. No probability-of-default model has been estimated. The numbers in `reports/exploratory_analysis.md` describe the development partition only.
 
 The estimand is the probability of next-month default for an existing cardholder, using information available at the September 2005 cutoff. It is not a probability for a new applicant and it is not a claim about contemporary US lending.
 
@@ -14,7 +14,7 @@ The project does not implement a regulatory capital model, and it will not use e
 
 ## Planned methodology
 
-The steps below are the methodology. They have not been executed.
+The steps below are the methodology. The development-sample exploration in `reports/exploratory_analysis.md` has been run. The probability model, the calibrator, and the decision rule have not.
 
 **Target and sample.** `Y` is `default payment next month` on the UCI workbook. The history columns run from April through September 2005, and the horizon is the following month. The rows are existing cardholders. The UCI page does not state a days-past-due cutoff inside that month, and this project does not invent one.
 
@@ -26,7 +26,7 @@ The steps below are the methodology. They have not been executed.
 
     logit p(x) = beta_0 + beta' x.
 
-Coefficients are changes in log odds. Class reweighting is not part of the baseline: it would change the probability being estimated. The sample is expected to be unbalanced. Asymmetric costs belong in the threshold. A more flexible model is admissible later only if it improves a strictly proper validation score relative to this GLM. No coefficient has been fit.
+Coefficients are changes in log odds. Class reweighting is not part of the baseline: it would change the probability being estimated. The sample is expected to be unbalanced. Asymmetric costs belong in the threshold. A more flexible model is admissible later only if it improves a strictly proper validation score relative to this GLM. No probability-of-default coefficient has been fit. The statement and payment slopes in the exploratory report are descriptions of the six-month path. They are not the logit.
 
 **Evaluation.** Selection uses logarithmic loss inside the development cross-validation. The Brier score is reported with it. ROC AUC may be reported as a rank summary. It is invariant to monotone recalibration, so it cannot certify the probabilities. The Gini coefficient `2 * AUC - 1` is the same rank information. Accuracy at a cutoff of one half is not a selection criterion.
 
@@ -43,7 +43,7 @@ The threshold is a function of the costs. Expected loss is `PD * LGD * EAD` only
 ## Phase 1 decisions
 
 - Development uses CPython 3.12.6 in a virtual environment created from that interpreter. The project does not take its packages from a shared conda environment.
-- Runtime dependencies are NumPy, pandas, and xlrd. The spreadsheet reader is the reason pandas and xlrd are present. Libraries used to fit a GLM are added when that estimator is written.
+- Runtime dependencies are NumPy, pandas, xlrd, SciPy, statsmodels, and matplotlib. The spreadsheet reader is the reason pandas and xlrd are present. SciPy, statsmodels, and matplotlib support the development-sample tests, variance inflation factors, and figures. A probability model has not been fit.
 - Installs are hash-pinned. Continuous integration installs `requirements.lock` with `--require-hashes`.
 - Development, calibration, and holdout are index sets. Fitting outside the development set raises `LeakageError`.
 - The cardholder file has no decision date. `grouped_split` on `ID` keeps one account identifier in one partition. That choice is not a claim that accounts are exchangeable, and a unique identifier is not a unique person.
@@ -60,8 +60,11 @@ consumer-credit-risk/
 ├── docs/data_dictionary.md       # workbook columns and observed codes
 ├── docs/data_provenance.md       # URL, CC BY 4.0, checksums
 ├── docs/leakage_assessment.md    # partition, cutoff, and proxy risks
+├── docs/feature_dictionary.md    # prospective sets and exploratory formulas
 ├── pyproject.toml                # package metadata and tool configuration
 ├── requirements.lock             # hash-pinned install
+├── reports/exploratory_analysis.md
+├── reports/figures/              # development-sample figures
 ├── src/credit_risk/
 │   ├── config.py                 # explicit seeds
 │   ├── paths.py                  # checkout layout
@@ -69,14 +72,15 @@ consumer-credit-risk/
 │   ├── data/ingestion.py         # raw-file resolution, no parser
 │   ├── data/credit_cards.py      # UCI workbook check and account partition
 │   ├── preprocessing/pipeline.py # train-only fit guard
-│   ├── features/engineering.py   # WOE contract, not estimated
-│   ├── statistics/analysis.py    # partition rules for later EDA
+│   ├── features/engineering.py   # WOE contract
+│   ├── features/financial.py     # exploratory account features
+│   ├── statistics/               # development-sample analysis and report
 │   ├── models/training.py        # Bernoulli GLM contract, not fit
 │   ├── evaluation/metrics.py     # proper scores and AUC, not computed
 │   ├── calibration/calibrators.py
 │   └── economics/decisions.py    # cost threshold, not applied
-├── tests/                        # infrastructure acceptance tests
-├── notebooks/                    # empty; research scratch only
+├── tests/
+├── notebooks/01_exploratory_analysis.ipynb
 ├── data/raw/                     # untracked UCI zip and workbook
 └── artifacts/                    # untracked partition membership; no fitted model
 ```
@@ -105,6 +109,12 @@ python -m ruff format --check src tests
 python -m pytest
 ```
 
+Regenerate the development-sample report, figures, and notebook from the locked partition:
+
+```bash
+python -m credit_risk.statistics.report
+```
+
 Regenerate the lockfile only when a dependency changes:
 
 ```bash
@@ -116,9 +126,10 @@ python -m piptools compile --extra dev --generate-hashes --allow-unsafe --output
 ## What is not in this checkout
 
 - The UCI workbook and zip are on disk and gitignored. They are not part of a commit.
-- No fitted parameters, scores, or plots.
+- The partition file under `artifacts/` is gitignored. The report stores counts, not the index lists.
+- No fitted probability model and no holdout score.
 - No credentials. Do not force-add ignored data or secret files.
-- No notebook analysis. `notebooks/` is a placeholder so later exploration is not mixed into `src`.
+- `notebooks/01_exploratory_analysis.ipynb` records the development-sample report. The calculations live in `src/credit_risk`.
 - Original code is under the MIT license. The dataset remains under CC BY 4.0. Publication of the repository is a later phase.
 
 ## Review order
@@ -128,4 +139,4 @@ python -m piptools compile --extra dev --generate-hashes --allow-unsafe --output
 3. The module docstrings under `features`, `statistics`, `models`, `evaluation`, `calibration`, and `economics`.
 4. `tests/test_acceptance.py`.
 
-Phase 3 does not start until this acquisition is accepted. The design and the checksums are in `docs/`.
+Phase 4 does not start until this exploratory report is accepted. The design and the checksums are in `docs/`.
