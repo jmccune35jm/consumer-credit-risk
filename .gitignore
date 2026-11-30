@@ -1,0 +1,60 @@
+# Secrets and local environments
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.*
+secrets.*
+.venv/
+venv/
+env/
+
+# Python caches and build output
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+dist/
+build/
+
+# Acquired and derived tables. Directory markers stay in git.
+data/raw/**
+!data/raw/.gitkeep
+data/interim/**
+!data/interim/.gitkeep
+data/processed/**
+!data/processed/.gitkeep
+
+# Serialized models and tabular dumps, wherever they are written
+artifacts/**
+!artifacts/.gitkeep
+*.joblib
+*.pkl
+*.pickle
+*.onnx
+*.h5
+*.hdf5
+*.parquet
+*.feather
+*.arrow
+*.csv
+*.tsv
+*.xlsx
+*.xls
+*.zip
+*.sas7bdat
+
+# Editor, notebook, and OS scratch
+.ipynb_checkpoints/
+*.tmp
+*.swp
+*~
+.DS_Store
+.idea/
+.vscode/
