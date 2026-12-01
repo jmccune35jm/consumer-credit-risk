@@ -48,7 +48,14 @@ PREDICTIONS = artifacts_dir() / scoring.HOLDOUT_PREDICTIONS_ARTIFACT
 
 needs_evaluation = pytest.mark.skipif(
     not (RESULT.exists() and RECEIPT.exists() and ARRAYS.exists()),
-    reason="the final evaluation has not been run, or its gitignored artifacts are absent",
+    reason="the gitignored holdout artifacts are not present in this checkout",
+)
+needs_validation_artifacts = pytest.mark.skipif(
+    not (
+        (artifacts_dir() / "validation_predictions.npz").exists()
+        and (ROOT / "reports" / "economic_decisions.json").exists()
+    ),
+    reason="the gitignored validation artifacts are not present in this checkout",
 )
 
 
@@ -441,6 +448,7 @@ def test_evaluate_once_guard_refuses_when_an_artifact_exists(
 # ------------------------------------------------------------------ rehearsal equivalence with Phase 6
 
 
+@needs_validation_artifacts
 def test_the_holdout_economics_code_reproduces_phase_6_on_the_validation_sample() -> None:
     from credit_risk.economics import study
 

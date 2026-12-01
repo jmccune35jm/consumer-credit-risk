@@ -18,6 +18,7 @@ read, scored, or evaluated.
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import sys
@@ -176,8 +177,27 @@ def run_study() -> dict[str, object]:
     return result
 
 
+def _parse_arguments(args: list[str]) -> argparse.Namespace:
+    """Reject unknown options and answer ``--help`` instead of starting a run."""
+    parser = argparse.ArgumentParser(
+        prog="python -m credit_risk.economics.runner",
+        description="Phase 6 economic decision study on the validation sample.",
+    )
+    parser.add_argument("--freeze-only", action="store_true", help="freeze the protocol and stop")
+    parser.add_argument(
+        "--render-only",
+        action="store_true",
+        help="rebuild reports, figures and notebook from the stored JSON",
+    )
+    parser.add_argument(
+        "--json-only", action="store_true", help="write the result JSON without rendering"
+    )
+    return parser.parse_args(args)
+
+
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
+    _parse_arguments(args)
     if "--freeze-only" in args:
         record = freeze_protocol()
         print(f"protocol sha256={record['sha256']}")

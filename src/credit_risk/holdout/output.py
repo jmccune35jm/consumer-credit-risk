@@ -91,7 +91,7 @@ def _write_notebook(markdown: str, fairness: str, path: Path, result: dict[str, 
     fix = ("](figures/", "](../reports/figures/")
     notebook = {
         "nbformat": 4,
-        "nbformat_minor": 5,
+        "nbformat_minor": 4,
         "metadata": {
             "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
             "language_info": {"name": "python", "pygments_lexer": "ipython3"},

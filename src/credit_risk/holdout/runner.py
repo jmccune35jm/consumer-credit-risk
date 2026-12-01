@@ -25,6 +25,7 @@ receipt already exist. Other modes never score the holdout for evaluation:
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import sys
@@ -469,8 +470,53 @@ def render_only() -> int:
     return 0
 
 
+def _parse_arguments(args: list[str]) -> argparse.Namespace:
+    """Reject unknown options and answer ``--help`` instead of starting a run."""
+    parser = argparse.ArgumentParser(
+        prog="python -m credit_risk.holdout.runner",
+        description="Final holdout evaluation. With no option it runs the single evaluation, which refuses to run twice.",
+    )
+    parser.add_argument(
+        "--freeze-pre-evaluation",
+        action="store_true",
+        help="record the amendment and configuration, then stop",
+    )
+    parser.add_argument(
+        "--verify-only",
+        action="store_true",
+        help="verify integrity and reconstruction without reading holdout outcomes",
+    )
+    parser.add_argument(
+        "--allow-dirty",
+        action="store_true",
+        help="with --verify-only, tolerate a dirty working tree",
+    )
+    parser.add_argument(
+        "--verify-from-artifacts",
+        action="store_true",
+        help="recompute every result from the frozen artifacts and compare",
+    )
+    parser.add_argument(
+        "--regenerate-predictions",
+        action="store_true",
+        help="with --verify-from-artifacts, also refit the frozen models",
+    )
+    parser.add_argument(
+        "--render-only",
+        action="store_true",
+        help="rebuild figures, reports and notebook from the stored result",
+    )
+    parser.add_argument(
+        "--complete-from-frozen-predictions",
+        action="store_true",
+        help="finish an interrupted evaluation from frozen predictions",
+    )
+    return parser.parse_args(args)
+
+
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
+    _parse_arguments(args)
     # BLAS and OpenMP pools are bounded for every mode: unbounded matmul crashes numpy on this
     # platform, and the calibrator fits and refits run in the same process.
     with bounded_threads():

@@ -1,6 +1,6 @@
 # Consumer Credit Risk Modeling
 
-Status: Phases 4 to 6 are approved. Phase 7, the single final holdout evaluation and the research documentation, is complete locally and awaiting human review before any publication step. The dataset is the UCI Default of Credit Card Clients file (dataset 350, CC BY 4.0), stored untracked under `data/raw/`. Models were fit and cross-validated on 18,000 development accounts, calibrators were fit on development out-of-fold predictions, the 6,000 validation accounts were examined in Phases 5 and 6, and the protected 6,000-account holdout was scored once under a frozen specification. Start with `reports/research_summary.md` (the full write-up), `reports/final_evaluation.md` (the holdout evaluation) and `reports/model_card.md` (intended use and limits). Nothing has been pushed or published.
+Status: Phases 4 to 6 and the Phase 7 holdout evaluation (commit `6054c80`) are approved. Phase 7B, the engineering and reproducibility closeout, is complete locally and awaiting human review before any publication step. The locked environment installs and the full test suite passes in a clean environment, but a full end-to-end empirical rerun from raw data was not performed. The dataset is the UCI Default of Credit Card Clients file (dataset 350, CC BY 4.0), stored untracked under `data/raw/`. Models were fit and cross-validated on 18,000 development accounts, calibrators were fit on development out-of-fold predictions, the 6,000 validation accounts were examined in Phases 5 and 6, and the protected 6,000-account holdout was scored once under a frozen specification. Start with `reports/research_summary.md` (the full write-up), `reports/final_evaluation.md` (the holdout evaluation) and `reports/model_card.md` (intended use and limits). Nothing has been pushed or published.
 
 The estimand is the probability of next-month default for an existing cardholder, using information available at the September 2005 cutoff. It is not a probability for a new applicant and it is not a claim about contemporary US lending.
 
@@ -17,6 +17,19 @@ The project does not implement a regulatory capital model, and it will not use e
 **Question.** Given a probability of next-month default for a credit-card account, does a decision threshold derived from explicit, hypothetical costs produce lower realized cost than conventional rules, and how well do the probabilities themselves hold up on data that played no part in building or choosing the model?
 
 **Design.** One public 2005 Taiwanese card portfolio, split once into development (18,000), validation (6,000) and holdout (6,000) accounts. The primary model is a random forest (200 trees, depth 12, minimum leaf 50) with no recalibration, because validation selected identity calibration. The benchmark is an L2 logistic regression with an isotonic calibrator. Decisions use the Bayes rule: accept when `p <= C / (L + C)`. The final evaluation was frozen in advance and executed once. The original manifest was never edited. A single pre-evaluation amendment raised the confirmatory bootstrap from 2,000 to 20,000 replicates, recorded with its checksum before any holdout prediction existed.
+
+**Interpretation limits.** These statements apply to every result below and are repeated in the final reports and the model card.
+
+- The data are existing credit-card cardholders of one Taiwanese issuer, observed in a 2005 snapshot (April to September 2005, with default measured in the following month).
+- The final holdout is a same-period random sample of that snapshot. It is not an out-of-time evaluation and does not establish performance on a later period.
+- Costs are hypothetical scenario inputs (L for an accepted default, C for a rejected non-default). They are not profit, loss given default or exposure at default.
+- The analysis is predictive and decision-theoretic. It is not causal.
+- The random forest's holdout log-loss advantage over the isotonic-calibrated logistic benchmark is uncertain: the paired difference is -0.0032 with a 95% interval of [-0.0071, +0.0013], which includes zero.
+- H3 was not demonstrated: identity calibration was selected, so there was no calibrated random forest to compare with the raw probabilities.
+- H4 policy disagreement (the economic and 0.5 rules accept different accounts) is distinct from an empirical cost improvement, which only the confirmatory comparisons address.
+- Only the six frozen holdout comparisons (two comparators at L:C of 2:1, 5:1 and 10:1, with Bonferroni-adjusted intervals) are confirmatory. Every other holdout result is descriptive.
+- Fairness findings are descriptive. They do not establish regulatory compliance or the absence of discrimination.
+- The confirmatory bootstrap was increased from the original specification of 2,000 replicates to 20,000 by an amendment recorded before the holdout was scored. The original manifest is unchanged.
 
 **Holdout results (6,000 accounts, 1,335 defaults, prevalence 22.25%).**
 
@@ -44,6 +57,25 @@ All six are supported: every interval lies entirely below zero. Intervals are co
 **Unfavorable or unexpected.** At 0.5:1 to 1.5:1 the isotonic logit's own economic rule had a slightly lower realized cost than the random forest's (at 1:1 by 0.0043, interval excluding zero), which is descriptive and does not enter the confirmatory family. Descriptive fairness intervals flag EDUCATION "university" (n = 2,767) and a 50-account undocumented-code group. Sixteen of 108 group-versus-reference differences changed direction between validation and holdout. `reports/final_evaluation.md` section 12 lists every flag.
 
 **What this does not show.** Not future performance (the holdout is a same-period random sample of one snapshot), not profitability, not causal effects, not regulatory compliance and not fairness. There is no loss given default or exposure at default in the data. This is a research exercise, not a validated credit model.
+
+## Definitions, assumptions and empirical results
+
+The README keeps three kinds of statement apart.
+
+| Kind | Where it is |
+| --- | --- |
+| **Definitions** (estimand, probability, calibration, cost matrix, Bayes threshold, scores, confirmatory family) | "Planned methodology" below and the module docstrings under `src/credit_risk`. Nothing there depends on data. |
+| **Assumptions** (listed next) | This section, `docs/research_protocol.md` and `reports/model_card.md`. |
+| **Empirical results** | The "Phase N results" sections below, `reports/*.md` and the machine-readable `reports/*.json`. Each result names the sample that produced it. |
+
+**Assumptions.**
+
+- Accounts are treated as independent and exchangeable within each partition. The account identifier is unique but is not a person key.
+- The three partitions are random splits of one snapshot, so the holdout is same-period and not out-of-time. No decision date exists in the data.
+- Costs are known scenario values with a constant loss L per accepted default and a constant cost C per rejected non-default. They are not estimated from the data.
+- The Bayes threshold `p <= C / (L + C)` is optimal only when the probabilities are correct, the costs are constant and decisions do not interact across accounts.
+- The label is next-month default among existing cardholders, so the estimand is not a probability for a new applicant.
+- Bootstrap intervals are conditional on the fixed predictions and resample accounts independently.
 
 ## Planned methodology
 
@@ -159,6 +191,12 @@ python -m pip install --no-deps --no-build-isolation -e .
 ```
 
 The second install uses the setuptools and wheel versions already locked, so the build does not download an unpinned build backend. `pip install -e ".[dev]"` without the lockfile is not the reproducible path.
+
+Acquire and verify the dataset, then rebuild the partition. The command downloads the official UCI zip only when it is absent, checks the recorded SHA-256 of the zip (`56c885f8…7602`) and the workbook (`30c6be3a…0933`), and writes `artifacts/uci350_partition_indices.json` from the account identifier alone (SHA-256 `9bd58387…89a8`). Source and license details are in `docs/data_provenance.md`. On a python.org build of Python on macOS, set `SSL_CERT_FILE` to a CA bundle (for example `/etc/ssl/cert.pem`) if the download fails certificate verification.
+
+```bash
+python -m credit_risk.data.credit_cards
+```
 
 Check the tree the same way continuous integration does:
 
@@ -299,7 +337,7 @@ These are empirical results on the 6,000 validation accounts (1,330 defaults, pr
 - **Raw random forest calibration.** Mean prediction 0.2226 against prevalence 0.2217. Observed-to-expected 0.996 (interval 0.954 to 1.036). The fixed-offset intercept is -0.007 and the joint slope 1.040 (interval 0.975 to 1.108), which includes one. There is no evidence of systematic over- or underestimation or of mis-dispersion. The ten-bin ECE of 0.0199 sits above the 0.0118 that sampling noise alone produces for exactly calibrated predictions, and it depends on the binning.
 - **Family-matched versus mixed-family source.** No measurable difference. The random-forest-specific source is a post-Phase-4 amendment and is not a prospectively specified comparison.
 - **Discrimination.** The logistic and beta maps are strictly increasing and leave AUC unchanged. Isotonic regression collapses the probabilities to 62 to 73 distinct values and lowers average precision. For the logit it lowers AUC by 0.0015 (interval excludes zero).
-- **H3.** The selected random forest candidate is the raw probability, so the pre-specified comparison is not applicable and H3 is not supported. No calibrated random forest candidate lowers realized cost distinguishably in any of the four hypothetical cost scenarios (L:C of 1:1, 2:1, 5:1, 10:1). The costs are hypothetical decision costs, not LGD or EAD estimates.
+- **H3.** The selected random forest candidate is the raw probability, so the pre-specified comparison is not applicable and H3 was not demonstrated. No calibrated random forest candidate lowers realized cost distinguishably in any of the four hypothetical cost scenarios (L:C of 1:1, 2:1, 5:1, 10:1). The costs are hypothetical decision costs, not LGD or EAD estimates.
 - Intervals are paired bootstrap percentile intervals conditional on the fixed predictions. The selected candidate's validation metrics are post-selection and are not an independent performance estimate. See `reports/probability_calibration.md`.
 
 ## Phase 5 amendments to the prospective design

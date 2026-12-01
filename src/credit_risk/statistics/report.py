@@ -7,8 +7,10 @@ partition file and does not rewrite it.
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -22,7 +24,17 @@ from credit_risk.statistics.narrative import render_report
 PARTITION_NAME = "uci350_partition_indices.json"
 
 
+def _parse_arguments(args: list[str]) -> argparse.Namespace:
+    """Reject unknown options and answer ``--help`` instead of starting a run."""
+    parser = argparse.ArgumentParser(
+        prog="python -m credit_risk.statistics.report",
+        description="Regenerate the development-sample exploratory report, figures and notebook.",
+    )
+    return parser.parse_args(args)
+
+
 def main() -> None:
+    _parse_arguments(sys.argv[1:])
     partition_path = artifacts_dir() / PARTITION_NAME
     before = partition_path.read_bytes()
     frame, meta = load_development_frame()
@@ -66,7 +78,7 @@ def _write_notebook(
     )
     notebook = {
         "nbformat": 4,
-        "nbformat_minor": 5,
+        "nbformat_minor": 4,
         "metadata": {
             "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
             "language_info": {"name": "python", "pygments_lexer": "ipython3"},

@@ -157,7 +157,7 @@ def hypothesis_status(result: Result) -> list[dict[str, str]]:
         {"id": "H2", "status": "supported (development)", "detail": h2_text},
         {
             "id": "H3",
-            "status": "not applicable; not supported",
+            "status": "not applicable; not demonstrated",
             "detail": f"the frozen calibration specification selected `{selected}`, so there was no calibrated "
             "alternative to compare with the raw probabilities. The holdout reports a descriptive retention "
             f"check: the Phase 5 selection rule applied to the holdout would choose `{retention['selection_rule_would_choose']['selected']}`; "
@@ -277,13 +277,50 @@ def unexpected_findings(result: Result) -> list[str]:
 # --------------------------------------------------------------------------- sections
 
 
-def _scope() -> str:
+def scope_statements(result: Result) -> list[str]:
+    """The statements that every final document makes in the same words.
+
+    The README repeats them verbatim and a test compares it with this function, so the
+    interpretation limits cannot drift between documents. The log-loss sentence is built from
+    the stored paired contrast.
+    """
+    contrast = result["predictive_performance"]["contrasts"][  # type: ignore[index]
+        "random_forest_minus_logistic_benchmark"
+    ]["logarithmic_loss"]
+    low, high = contrast["low"], contrast["high"]
+    uncertain = low <= 0.0 <= high
+    replicates = result["confirmatory_family"]["replicates"]  # type: ignore[index]
+    original = result["confirmatory_family"]["original_specification_replicates"]  # type: ignore[index]
+    return [
+        "The data are existing credit-card cardholders of one Taiwanese issuer, observed in a 2005 snapshot (April to September 2005, with default measured in the following month).",
+        "The final holdout is a same-period random sample of that snapshot. It is not an out-of-time evaluation and does not establish performance on a later period.",
+        "Costs are hypothetical scenario inputs (L for an accepted default, C for a rejected non-default). They are not profit, loss given default or exposure at default.",
+        "The analysis is predictive and decision-theoretic. It is not causal.",
+        (
+            "The random forest's holdout log-loss advantage over the isotonic-calibrated logistic benchmark is uncertain: "
+            f"the paired difference is {num(contrast['estimate'], 4, signed=True)} with a 95% interval of "
+            f"[{num(low, 4, signed=True)}, {num(high, 4, signed=True)}], which includes zero."
+            if uncertain
+            else "The random forest's holdout log-loss advantage over the isotonic-calibrated logistic benchmark has a paired 95% interval of "
+            f"[{num(low, 4, signed=True)}, {num(high, 4, signed=True)}], which excludes zero."
+        ),
+        "H3 was not demonstrated: identity calibration was selected, so there was no calibrated random forest to compare with the raw probabilities.",
+        "H4 policy disagreement (the economic and 0.5 rules accept different accounts) is distinct from an empirical cost improvement, which only the confirmatory comparisons address.",
+        "Only the six frozen holdout comparisons (two comparators at L:C of 2:1, 5:1 and 10:1, with Bonferroni-adjusted intervals) are confirmatory. Every other holdout result is descriptive.",
+        "Fairness findings are descriptive. They do not establish regulatory compliance or the absence of discrimination.",
+        f"The confirmatory bootstrap was increased from the original specification of {original:,} replicates to {replicates:,} by an amendment recorded before the holdout was scored. The original manifest is unchanged.",
+    ]
+
+
+def _scope(result: Result) -> str:
     return "\n".join(
         [
             "This is the single final evaluation of the frozen credit risk specification on the protected holdout of 6,000 accounts. "
             "The models, the calibration specification, the thresholds, the cost grid, the fairness audit and the six confirmatory "
             "comparisons were all fixed before any holdout outcome was read. Nothing here was tuned, selected or refit on holdout data, "
             "and the evaluation was executed once.\n",
+            "**Interpretation limits.**\n",
+            "\n".join(f"- {statement}" for statement in scope_statements(result)) + "\n",
             "The evidence in this report belongs to four classes that are kept distinct.\n",
             table(
                 ["Class", "What it is", "Where it is decided"],
@@ -1251,7 +1288,7 @@ def build_report(result: Result, receipt: Result) -> str:
     sections = [
         ("# Final holdout evaluation", None),
         ("Phase 7 of the consumer credit risk study.", None),
-        (None, _scope()),
+        (None, _scope(result)),
         ("## 1. Headline results", _headline(result)),
         ("## 2. Provenance, integrity and evaluation receipt", _provenance(result, receipt)),
         ("## 3. Frozen specification", _frozen_spec()),

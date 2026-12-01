@@ -21,6 +21,7 @@ predictions.
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import sys
@@ -484,8 +485,24 @@ def _write_artifacts(
     np.savez_compressed(artifacts_dir() / KNOT_ARTIFACT, **knots)
 
 
+def _parse_arguments(args: list[str]) -> argparse.Namespace:
+    """Reject unknown options and answer ``--help`` instead of starting a run."""
+    parser = argparse.ArgumentParser(
+        prog="python -m credit_risk.calibration.runner",
+        description="Phase 5 calibration study on the validation sample.",
+    )
+    parser.add_argument(
+        "--from-artifacts",
+        action="store_true",
+        help="rebuild from the saved validation predictions",
+    )
+    parser.add_argument("--freeze-only", action="store_true", help="freeze the protocol and stop")
+    return parser.parse_args(args)
+
+
 def main(argv: list[str] | None = None) -> None:
     arguments = sys.argv[1:] if argv is None else argv
+    _parse_arguments(arguments)
     from_artifacts = "--from-artifacts" in arguments
     if "--freeze-only" in arguments:
         record = freeze_protocol()

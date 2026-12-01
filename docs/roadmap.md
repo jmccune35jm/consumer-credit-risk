@@ -1,6 +1,6 @@
 # Roadmap
 
-Phase 1 was conditionally approved. Phase 2 was approved. Phase 3 was accepted and the development-sample probability models of Phase 4 followed. Phase 4 was approved at commit `c2d4d7e`. Phase 5 (calibration and validation-sample evaluation) was approved at commit `a020008`. Phase 6 (economic decisions, policy sensitivity and fairness assessment) was approved at commit `ff71e11`. The final holdout evaluation (designated Phase 7) was executed once under the frozen specification and is complete locally, awaiting human review before any publication step (`docs/research_protocol.md` section 16).
+Phase 1 was conditionally approved. Phase 2 was approved. Phase 3 was accepted and the development-sample probability models of Phase 4 followed. Phase 4 was approved at commit `c2d4d7e`. Phase 5 (calibration and validation-sample evaluation) was approved at commit `a020008`. Phase 6 (economic decisions, policy sensitivity and fairness assessment) was approved at commit `ff71e11`. The final holdout evaluation (designated Phase 7) was executed once under the frozen specification and approved at commit `6054c80` (`docs/research_protocol.md` section 16). The engineering closeout (Phase 7B, section 17) is complete locally and awaits human review before any publication step.
 
 Each phase below has an exit condition. An exit condition is a gate on the work, not a result that has already been produced.
 
@@ -113,7 +113,7 @@ Entry condition met: Phase 4 approved at `c2d4d7e`. The frozen model is the rand
 
 Executed: identity, logistic, isotonic and monotone beta calibrators were fit on development out-of-fold predictions from a mixed-family source (nested nonlinear), a random-forest-specific source (a post-Phase-4 amendment), and the logit's own out-of-fold predictions. They were evaluated on the validation sample with logarithmic loss as the selection criterion and a tolerance of 0.0005 nats fixed in advance.
 
-Outcome: the frozen rule selects no calibration for the random forest, because every candidate lies within the tolerance. For the logit benchmark it selects isotonic regression, at a measurable cost in discrimination. H3 is not supported for the random forest under the four hypothetical cost scenarios. The selected candidate's validation metrics are post-selection and are not an independent estimate.
+Outcome: the frozen rule selects no calibration for the random forest, because every candidate lies within the tolerance. For the logit benchmark it selects isotonic regression, at a measurable cost in discrimination. H3 was not demonstrated for the random forest under the four hypothetical cost scenarios, because identity calibration was selected. The selected candidate's validation metrics are post-selection and are not an independent estimate.
 
 Amendments and limitations: see `docs/research_protocol.md` section 14. The random-forest-specific source is a post-Phase-4 amendment. Intervals are conditional on fixed predictions. The cost scenarios are hypothetical decision costs, not LGD or EAD estimates.
 
@@ -147,7 +147,7 @@ Exit criteria:
 
 ## Phase 7 — Testing and documentation
 
-Status: not started. The final holdout evaluation, which the Phase 5 and Phase 6 exit criteria defer, was assigned to the human-designated Phase 7 and is recorded in `docs/research_protocol.md` section 16, not here. This roadmap phase (estimator tests, README separation of definitions, assumptions and results, clean-environment rerun) remains open.
+Status: two of three exit criteria met and one open by design, awaiting human review. The final holdout evaluation, which the Phase 5 and Phase 6 exit criteria defer, was assigned to the human-designated Phase 7 and is recorded in `docs/research_protocol.md` section 16. The engineering closeout (Phase 7B) is recorded in section 17. The clean-environment criterion stays open because a clean environment was verified for installation, lint and the full test suite, but the locked empirical pipeline (including the roughly 54-minute nested cross-validation) was not rerun from raw data there.
 
 Entry condition: Phase 6 exit criteria met.
 
@@ -155,9 +155,9 @@ Extend the tests from repository infrastructure to the mathematical properties o
 
 Exit criteria:
 
-- [ ] Estimator tests cover likelihood, leakage, calibration fit partition, and the cost threshold
-- [ ] README distinguishes definitions, assumptions, and empirical results
-- [ ] A clean environment can rerun the locked pipeline
+- [x] Estimator tests cover likelihood, leakage, calibration fit partition, and the cost threshold (`tests/test_closeout.py`, with the cost threshold and leakage controls in the Phase 4 to 7 tests; 354 tests in total)
+- [x] README distinguishes definitions, assumptions, and empirical results
+- [ ] A clean environment can rerun the locked pipeline. Verified in a clean environment: locked install, `pip check`, imports, Ruff, entry points, notebooks, the full test suite, data acquisition with checksums, partition reconstruction and regeneration of every report from stored artifacts. Not performed: the full end-to-end empirical rerun from raw data. A human decides whether this criterion is closed as stated or requires that rerun.
 
 ## Phase 8 — GitHub publication
 

@@ -20,6 +20,19 @@ Research and teaching on probability estimation, calibration and cost-based deci
 - Not a statement that the rule or the model is fair, lawful or compliant.
 - A same-period holdout does not establish future performance.
 
+## Interpretation limits
+
+- The data are existing credit-card cardholders of one Taiwanese issuer, observed in a 2005 snapshot (April to September 2005, with default measured in the following month).
+- The final holdout is a same-period random sample of that snapshot. It is not an out-of-time evaluation and does not establish performance on a later period.
+- Costs are hypothetical scenario inputs (L for an accepted default, C for a rejected non-default). They are not profit, loss given default or exposure at default.
+- The analysis is predictive and decision-theoretic. It is not causal.
+- The random forest's holdout log-loss advantage over the isotonic-calibrated logistic benchmark is uncertain: the paired difference is -0.0032 with a 95% interval of [-0.0071, +0.0013], which includes zero.
+- H3 was not demonstrated: identity calibration was selected, so there was no calibrated random forest to compare with the raw probabilities.
+- H4 policy disagreement (the economic and 0.5 rules accept different accounts) is distinct from an empirical cost improvement, which only the confirmatory comparisons address.
+- Only the six frozen holdout comparisons (two comparators at L:C of 2:1, 5:1 and 10:1, with Bonferroni-adjusted intervals) are confirmatory. Every other holdout result is descriptive.
+- Fairness findings are descriptive. They do not establish regulatory compliance or the absence of discrimination.
+- The confirmatory bootstrap was increased from the original specification of 2,000 replicates to 20,000 by an amendment recorded before the holdout was scored. The original manifest is unchanged.
+
 ## Performance on the protected holdout (6,000 accounts; descriptive, 95% bootstrap intervals conditional on fixed predictions)
 
 | Measure | Value |

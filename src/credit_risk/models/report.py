@@ -20,6 +20,7 @@ read.
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 import time
@@ -65,7 +66,22 @@ PRIMARY_MODELS = (
 SCORE_KEYS = ("logarithmic_loss", "brier_score", "roc_auc", "average_precision", "at_one_half")
 
 
+def _parse_arguments(args: list[str]) -> argparse.Namespace:
+    """Reject unknown options and answer ``--help`` instead of starting a run."""
+    parser = argparse.ArgumentParser(
+        prog="python -m credit_risk.models.report",
+        description="Phase 4 development cross-validation study (a long run).",
+    )
+    parser.add_argument(
+        "--refresh-from-artifacts",
+        action="store_true",
+        help="recompute aggregates from the saved out-of-fold predictions; trains nothing",
+    )
+    return parser.parse_args(args)
+
+
 def main() -> None:
+    _parse_arguments(sys.argv[1:])
     if "--refresh-from-artifacts" in sys.argv[1:]:
         refresh_from_artifacts()
         return
@@ -332,7 +348,7 @@ def _write_notebook(
     )
     notebook = {
         "nbformat": 4,
-        "nbformat_minor": 5,
+        "nbformat_minor": 4,
         "metadata": {
             "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
             "language_info": {"name": "python", "pygments_lexer": "ipython3"},

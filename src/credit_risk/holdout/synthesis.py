@@ -20,6 +20,7 @@ from credit_risk.holdout.report import (
     _interval_text,
     _join,
     hypothesis_status,
+    scope_statements,
     unexpected_findings,
 )
 from credit_risk.paths import project_root
@@ -70,6 +71,8 @@ def _executive(result: Result, receipt: Result) -> str:
             f"Brier score {est(rf['brier_score'])}. Its mean predicted probability is {num(result['calibration']['models']['random_forest']['mean_predicted'], 4)} against an observed prevalence of "  # type: ignore[index]
             f"{num(result['sample']['prevalence'], 4)} (O/E {est(cal['observed_to_expected'], 3)}).\n",  # type: ignore[index]
             f"**Unexpected findings.** {len(flags)} automated check(s) were flagged; they are listed in `reports/final_evaluation.md` section 12 and in section 15 below.\n",
+            "**Interpretation limits.**\n",
+            "\n".join(f"- {statement}" for statement in scope_statements(result)) + "\n",
             "**Not claimed.** Nothing here establishes future performance, profitability, causal effects, regulatory compliance or fairness. "
             "The costs are scenario inputs, the evidence is one snapshot of one portfolio, and the work is a research exercise, not a validated credit model.",
         ]
@@ -562,6 +565,7 @@ def build_model_card(result: Result, receipt: Result) -> str:
         ["Joint calibration slope", est(cal["intervals"]["slope_joint"], 3)],
         ["ECE (10 quantile bins)", est(cal["intervals"]["ece_10_quantile"], 4)],
     ]
+    limits = "\n".join(f"- {statement}" for statement in scope_statements(result))
     return f"""# Model card: random forest probability of default (research model)
 
 ## Model details
@@ -583,6 +587,10 @@ Research and teaching on probability estimation, calibration and cost-based deci
 - Not evidence about any other portfolio, country, period or about applicants (the label is next-month default among existing cardholders).
 - Not a statement that the rule or the model is fair, lawful or compliant.
 - A same-period holdout does not establish future performance.
+
+## Interpretation limits
+
+{limits}
 
 ## Performance on the protected holdout (6,000 accounts; descriptive, 95% bootstrap intervals conditional on fixed predictions)
 

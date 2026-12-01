@@ -12,6 +12,19 @@ This project asks a narrow question of one public dataset: given a probability o
 
 **Unexpected findings.** 6 automated check(s) were flagged; they are listed in `reports/final_evaluation.md` section 12 and in section 15 below.
 
+**Interpretation limits.**
+
+- The data are existing credit-card cardholders of one Taiwanese issuer, observed in a 2005 snapshot (April to September 2005, with default measured in the following month).
+- The final holdout is a same-period random sample of that snapshot. It is not an out-of-time evaluation and does not establish performance on a later period.
+- Costs are hypothetical scenario inputs (L for an accepted default, C for a rejected non-default). They are not profit, loss given default or exposure at default.
+- The analysis is predictive and decision-theoretic. It is not causal.
+- The random forest's holdout log-loss advantage over the isotonic-calibrated logistic benchmark is uncertain: the paired difference is -0.0032 with a 95% interval of [-0.0071, +0.0013], which includes zero.
+- H3 was not demonstrated: identity calibration was selected, so there was no calibrated random forest to compare with the raw probabilities.
+- H4 policy disagreement (the economic and 0.5 rules accept different accounts) is distinct from an empirical cost improvement, which only the confirmatory comparisons address.
+- Only the six frozen holdout comparisons (two comparators at L:C of 2:1, 5:1 and 10:1, with Bonferroni-adjusted intervals) are confirmatory. Every other holdout result is descriptive.
+- Fairness findings are descriptive. They do not establish regulatory compliance or the absence of discrimination.
+- The confirmatory bootstrap was increased from the original specification of 2,000 replicates to 20,000 by an amendment recorded before the holdout was scored. The original manifest is unchanged.
+
 **Not claimed.** Nothing here establishes future performance, profitability, causal effects, regulatory compliance or fairness. The costs are scenario inputs, the evidence is one snapshot of one portfolio, and the work is a research exercise, not a validated credit model.
 
 ## 2. Objectives and hypotheses
@@ -183,7 +196,7 @@ The intervals are conditional on the fixed predictions, treat accounts as indepe
 | --- | --- | --- |
 | H1 | supported (development); holdout consistent | decided on development cross-validation (Phase 4): nested nonlinear minus expanded logit log loss -0.0096 [-0.0119, -0.0072]; the holdout repeated the comparison of the frozen random forest with the frozen expanded logit (descriptive, 1,000 bootstrap replicates): log loss difference -0.0063 [-0.0106, -0.0017], AUC difference +0.0119 [+0.0040, +0.0197]. The direction is the same as in development and does not reverse H1. |
 | H2 | supported (development) | decided on development cross-validation (Phase 4): log loss difference -0.0772 [-0.0829, -0.0713]. The limit-only model was not a frozen holdout model, so H2 is not re-evaluated on the holdout. |
-| H3 | not applicable; not supported | the frozen calibration specification selected `random_forest/identity`, so there was no calibrated alternative to compare with the raw probabilities. The holdout reports a descriptive retention check: the Phase 5 selection rule applied to the holdout would choose `random_forest/identity`; no calibrator was refit and the specification was not changed. |
+| H3 | not applicable; not demonstrated | the frozen calibration specification selected `random_forest/identity`, so there was no calibrated alternative to compare with the raw probabilities. The holdout reports a descriptive retention check: the Phase 5 selection rule applied to the holdout would choose `random_forest/identity`; no calibrator was refit and the specification was not changed. |
 | H4 | satisfied (disagreement) at 9 of 10 ratios | the economic and conventional accept sets differ at every ratio except 1:1 (up to 5,035 of 6,000 accounts at 20:1). The holdout confirmatory family asks the further, directional question of realized cost: 6 of 6 comparisons supported, 0 contradicted, 0 inconclusive. |
 
 ## 17. Limitations

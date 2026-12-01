@@ -231,7 +231,7 @@ The selection tolerance of 0.0005 nats, fixed in advance, left all seven random 
 
 ### 14.3 H3
 
-H3 compares decisions from raw and calibrated probabilities under hypothetical costs. The selected random forest candidate is the raw probability, so the pre-specified comparison is not applicable in any of the four scenarios (L:C of 1:1, 2:1, 5:1 and 10:1), and H3 is not supported. In a descriptive comparison of the 24 other random forest scenario comparisons, none lowers realized cost by an amount the 95% paired bootstrap interval distinguishes from zero. H4 is untested.
+H3 compares decisions from raw and calibrated probabilities under hypothetical costs. The selected random forest candidate is the raw probability, so the pre-specified comparison is not applicable in any of the four scenarios (L:C of 1:1, 2:1, 5:1 and 10:1), and H3 was not demonstrated. In a descriptive comparison of the 24 other random forest scenario comparisons, none lowers realized cost by an amount the 95% paired bootstrap interval distinguishes from zero. H4 is untested.
 
 ### 14.4 Amendments to the design
 
@@ -356,7 +356,7 @@ Executed once on 2026-12-01 (UTC), 82.7 seconds. Receipt digest `85bd03379169670
 - Primary random forest (identity): ROC AUC 0.7784, log loss 0.4338, Brier 0.1367, average precision 0.5421. No holdout-minus-validation interval excludes zero. Identity calibration remains reasonable (O/E 1.005 [0.962, 1.048], slope 1.007 [0.944, 1.076], ECE 0.0089 against a sampling floor of 0.0116).
 - All six confirmatory comparisons are supported at the Bonferroni level 1 - 0.05/6 with 20,000 replicates, and all agree with the verdicts the original 2,000-replicate specification would give.
 - Unfavorable or unexpected, all descriptive: the random forest's log-loss advantage over the isotonic benchmark has an interval that includes zero; at 1:1 the isotonic logit's own economic rule had a slightly lower realized cost (0.0043, interval excluding zero); two EDUCATION groups have calibration intervals excluding zero; 16 of 108 fairness differences changed sign between validation and holdout. None changed the model, a threshold or a group definition.
-- Hypotheses: H1 and H2 supported on development cross-validation, with the holdout repeat of H1 in the same direction. H3 not applicable. H4 holds at 9 of 10 ratios by construction, and the family shows lower realized cost.
+- Hypotheses: H1 and H2 supported on development cross-validation, with the holdout repeat of H1 in the same direction. H3 was not demonstrated (identity calibration was selected, so no calibrated random forest exists to compare). H4 holds at 9 of 10 ratios by construction, and the family shows lower realized cost.
 
 ### 16.7 Phase 7 limitations
 
@@ -365,3 +365,37 @@ Same-period evaluation on one 2005 snapshot, hypothetical costs, intervals condi
 ### 16.8 Presentation correction after the run
 
 After the evaluation, the fairness figure was found to share its y axis across the four attribute panels, which put one attribute's group labels on all four. The report and the summary also depended on dictionary order in three tables. Both were presentation-only fixes made without changing any computed value: the figure no longer shares the axis, the tables use explicit orders, and the renderer normalizes its inputs through a JSON round trip so a full run and `--render-only` write identical text. The stored result and receipt were not modified.
+
+## 17. Phase 7B engineering and reproducibility closeout
+
+Phase 7B changed no model, no methodology and no computed empirical value. It did not score the holdout again and did not refit or reselect any model. It started from commit `6054c80`, which the human review approved.
+
+### 17.1 Integrity
+
+Before and after the work, the tracked frozen records were unchanged: `reports/final_evaluation_protocol.json`, `reports/bootstrap_precision_amendment.json`, `reports/final_evaluation_configuration.json`, `reports/final_evaluation_receipt.json` and `reports/final_evaluation.json`. The receipt body digest remains `85bd03379169670d7ca7c61ed53580a0666356d8f0940c60c11f3ad8c2d46c01`. The stored holdout predictions kept their SHA-256 `707bdb1b…796d7`. The bootstrap amendment increased the original confirmatory specification from 2,000 to 20,000 replicates, and the original manifest was never edited.
+
+### 17.2 Closing the Phase 7 roadmap criteria
+
+Existing tests already covered the cost threshold, the partition and most of the leakage controls. Phase 7B added `tests/test_closeout.py` (19 tests) for what was missing, without repeating existing tests:
+
+- The unpenalized logit solves the Bernoulli score equations, attains the independently computed log likelihood, and no perturbation of its coefficients improves it.
+- The L2 logit satisfies the penalized stationarity conditions and uses no class weights. The frozen forest uses no class weights and the frozen parameters.
+- Each calibrator is fit only on its own development out-of-fold source. Applying a calibrator to new scores does not refit it. The calibration fit code (checked by syntax tree) never names validation or holdout objects, and the stored fit sample is the 18,000 development rows.
+- Every documented entry point answers `--help` and rejects an unknown option without starting a run. Every documented `python -m` command resolves to a module with `main`.
+- The notebooks are structurally valid and carry no bulk output. Relative links, figure paths and repository paths named in the documents resolve.
+- The README, model card, protocol and roadmap quote the machine-readable results, and the ten interpretation-limit statements are identical in every final document.
+
+Two defects found in the process were fixed. The five entry points ignored `--help` and unknown options and started a full run, so each now parses its arguments first and keeps its existing flag logic. The notebook generators declared nbformat 4.5, which requires cell ids that the cells do not have, so they now declare 4.4. Neither change touches a computed value.
+
+### 17.3 Reproducibility checks performed
+
+The checks fall into four categories.
+
+1. **Clean-environment installation: verified.** A temporary virtual environment on python.org CPython 3.12.6 (the version in `.python-version`) was installed with `pip install --require-hashes -r requirements.lock`, then `pip install --no-deps --no-build-isolation -e .`. `pip check` passed, every package module imported, Ruff check and format check passed, the documented entry points were available, and the five notebooks passed `nbformat` validation. Worker and numerical thread counts were bounded. The environment lived outside the repository, and the project environment was not modified.
+2. **Automated tests: verified.** The full suite passes with 354 tests in the project environment. In a clean checkout with no data, the tests that need gitignored artifacts skip with an explicit reason and the rest pass. After the documented acquisition command, the zip and workbook checksums verified and the partition digest `9bd58387…89a8` was reproduced exactly. With the stored artifacts present, the full suite passed in the clean environment.
+3. **Existing empirical artifacts: verified.** Recomputing from the stored artifacts reproduced the stored results: the Phase 3 statistics report (floating-point noise near 1e-15 in the variance inflation factors), the Phase 4 report refresh (no change), the Phase 5 calibration comparison (numerically identical, with only timing and git-head metadata differing), the Phase 6 economics (same), and the Phase 7 verification (largest difference 2.2e-16, receipt `85bd0337…` verified, and the rendered reports and figures byte-identical). The holdout arrays were read only by those existing tests and verification commands, for no new analysis.
+4. **Full end-to-end research rerun: not performed.** The roughly 54-minute Phase 4 nested cross-validation was not rerun, the holdout was not scored again, and the Phase 5 and Phase 6 stages were not rerun from raw data in a clean environment. This record does not claim clean-environment empirical reproduction. Rerunning calibration rewrites its timing and git-head metadata, which breaks the digest that Phase 6 pins, so a full rerun produces new metadata and would need its own review.
+
+### 17.4 Documentation
+
+The README, roadmap, protocol, `reports/research_summary.md`, `reports/final_evaluation.md` and `reports/model_card.md` now state the interpretation limits identically. The reports are generated from the ten shared statements, and a test checks them against the machine-readable result. The README gained a definitions, assumptions and results section and the data acquisition command. Wording that read "H3 not applicable" now reads "H3 was not demonstrated".
