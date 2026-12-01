@@ -474,3 +474,29 @@ The repository was uploaded to a private GitHub repository at commit `8cc2247` (
 
 The correction changed the workflow, one test, and documentation. It changed no research record, empirical result, model, dependency or lockfile entry. Whether the corrected workflow passes is not claimed until it has run on GitHub.
 
+## 21. Phase 8B.2 second hosted CI record
+
+### 21.1 Second hosted run
+
+The second hosted run, at commit `a7294ad` on the pinned Ubuntu 24.04 image, completed CPython 3.12.6 setup, the hash-pinned installation, `pip check`, Ruff and the format check. Pytest reported 338 passed, 16 skipped and 1 failed. The failure was `tests/test_phase7.py::test_a_dirty_working_tree_stops_the_evaluation`, which expected the message "not clean" and received "checkpoint ff71e11 is not an ancestor of HEAD".
+
+### 21.2 Confirmed cause
+
+The cause was checked in the code and reproduced, not assumed.
+
+- The workflow's checkout step had no options, so it used the default depth of one commit.
+- `verify_preconditions` in `src/credit_risk/holdout/scoring.py` runs the checkpoint ancestry check first (`git merge-base --is-ancestor ff71e11 HEAD`) and reads the working-tree state second.
+- The test stubbed only the working-tree state, so it also depended on the real repository containing `ff71e11`. In a full clone it does, so the test passed locally. In a depth-one clone the commit is absent, `git merge-base` exits with status 128, the ancestry check fails first, and the dirty-tree branch is never reached.
+- Reproduction: a depth-one clone of `a7294ad` with the locked dependencies failed this test with exactly the hosted message. No other test failed in the hosted run.
+
+This was a test-isolation defect and a checkout-depth gap. It was not a defect in the evaluation logic, and the production code is unchanged.
+
+### 21.3 Correction
+
+- The pinned checkout action (same commit) now sets `fetch-depth: 0`, because the integrity checks verify historical checkpoints and the repository is small. The runner, Python version, lockfile, action pins and test commands are unchanged, and the acceptance test requires the setting.
+- The dirty-working-tree test now stubs the unrelated ancestry boundary, so it exercises the dirty-tree rejection and no longer depends on repository depth. Its assertion is unchanged.
+- Two tests were added so the ancestry check stays covered on its own: an invalid checkpoint refuses the evaluation even with a clean tree and before any later check runs, and `git_checkpoint` distinguishes an ancestor, a commit that is not an ancestor and an unknown commit on a constructed throwaway repository.
+- The ancestry verification remains in the production code and no test is skipped.
+
+No research record, empirical result, report, notebook, prediction or dependency changed. Whether the corrected workflow passes is not claimed until it has run on GitHub.
+

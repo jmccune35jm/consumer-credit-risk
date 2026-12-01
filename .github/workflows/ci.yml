@@ -29,6 +29,10 @@ jobs:
       - name: Check out the repository
         # actions/checkout v7.0.1, pinned to its commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          # Full history. Research integrity tests and runners verify historical checkpoints, and the
+          # default shallow checkout does not contain them. The repository is small.
+          fetch-depth: 0
 
       - name: Set up CPython 3.12.6
         # actions/setup-python v7.1.0, pinned to its commit

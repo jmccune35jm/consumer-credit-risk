@@ -35,7 +35,7 @@ Planned release version. The tag has not been created. v1.0.0 marks the complete
 
 - Verified: clean-environment installation from the hash-pinned lockfile, the full test suite (355 tests), dataset acquisition and partition reconstruction, empirical artifact integrity, and report regeneration from stored artifacts.
 - Not performed: a full clean-environment rerun of the empirical pipeline. This was an approved scope decision for this release.
-- Not yet passed: hosted continuous integration on GitHub. The first run failed at Python setup because of a runner image change, before any code ran, and the workflow now pins Ubuntu 24.04. No hosted pass is claimed.
+- Not yet passed: hosted continuous integration on GitHub. The first run failed at Python setup because of a runner image change, and the second failed one test that depended on a shallow checkout. The workflow now pins Ubuntu 24.04 and fetches full history. No hosted pass is claimed.
 - The numerical results were produced on macOS with CPython 3.12.6.
 
 ## Licensing and data

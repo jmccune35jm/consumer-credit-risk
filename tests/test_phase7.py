@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import ast
 import json
+import os
+import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -24,6 +26,7 @@ from sklearn.metrics import (
     roc_auc_score,
 )
 
+from credit_risk.calibration import study as calibration_study
 from credit_risk.calibration.decisions import accept_threshold
 from credit_risk.config import DEFAULT_SEED
 from credit_risk.data.credit_cards import TARGET_COLUMN
@@ -142,11 +145,79 @@ def test_a_missing_pre_evaluation_record_stops_the_evaluation(
         scoring._load_record(protocol.AMENDMENT_FILE, protocol.build_amendment, "amendment")
 
 
+def _checkpoint_record(*, ancestor: bool) -> dict[str, object]:
+    return {
+        "approved_checkpoint": scoring.APPROVED_CHECKPOINT,
+        "head": "x",
+        "checkpoint_is_ancestor_of_head": ancestor,
+    }
+
+
 def test_a_dirty_working_tree_stops_the_evaluation(monkeypatch: pytest.MonkeyPatch) -> None:
+    # The ancestry check runs before the working-tree check, and a shallow checkout (the default
+    # of a hosted CI job) does not contain the checkpoint. The ancestry boundary is stubbed so
+    # that this test exercises the dirty-tree rejection and not the depth of the clone.
+    monkeypatch.setattr(scoring, "git_checkpoint", lambda *_: _checkpoint_record(ancestor=True))
     dirty = {"head": "x", "branch": "b", "working_tree_clean": False, "status_porcelain": [" M f"]}
     monkeypatch.setattr(scoring, "git_state", lambda: dirty)
     with pytest.raises(scoring.VerificationError, match="not clean"):
         scoring.verify_preconditions(require_clean_tree=True)
+
+
+def test_an_invalid_historical_checkpoint_independently_stops_the_evaluation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A clean tree is not enough: the approved checkpoint must be an ancestor of HEAD."""
+
+    def must_not_be_reached(*_args: object, **_kwargs: object) -> None:
+        raise AssertionError("a later check ran after the checkpoint was refused")
+
+    clean = {"head": "x", "branch": "b", "working_tree_clean": True, "status_porcelain": []}
+    monkeypatch.setattr(scoring, "git_checkpoint", lambda *_: _checkpoint_record(ancestor=False))
+    monkeypatch.setattr(scoring, "git_state", lambda: clean)
+    monkeypatch.setattr(scoring, "verify_inputs", must_not_be_reached)
+    monkeypatch.setattr(scoring, "verify_original_manifest", must_not_be_reached)
+    with pytest.raises(scoring.VerificationError, match="not an ancestor of HEAD"):
+        scoring.verify_preconditions(require_clean_tree=True)
+
+
+def test_git_checkpoint_distinguishes_an_ancestor_from_other_and_unknown_commits(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The ancestry check itself, on a constructed throwaway repository (no project history)."""
+    env = {
+        **os.environ,
+        "GIT_AUTHOR_NAME": "t",
+        "GIT_AUTHOR_EMAIL": "t@users.noreply.github.com",
+        "GIT_COMMITTER_NAME": "t",
+        "GIT_COMMITTER_EMAIL": "t@users.noreply.github.com",
+    }
+
+    def git(*args: str) -> str:
+        done = subprocess.run(
+            ["git", "-c", "commit.gpgsign=false", *args],
+            cwd=tmp_path,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return done.stdout.strip()
+
+    git("init", "-q", "-b", "main")
+    git("commit", "-q", "--allow-empty", "-m", "first")
+    first = git("rev-parse", "HEAD")
+    git("commit", "-q", "--allow-empty", "-m", "second")
+    git("checkout", "-q", "-b", "side", first)
+    git("commit", "-q", "--allow-empty", "-m", "side")
+    side = git("rev-parse", "HEAD")
+    git("checkout", "-q", "main")
+    monkeypatch.setattr(calibration_study, "project_root", lambda: tmp_path)
+
+    assert calibration_study.git_checkpoint(first)["checkpoint_is_ancestor_of_head"] is True
+    assert calibration_study.git_checkpoint(side)["checkpoint_is_ancestor_of_head"] is False
+    unknown = calibration_study.git_checkpoint("0" * 40)
+    assert unknown["checkpoint_is_ancestor_of_head"] is False
 
 
 # ------------------------------------------------------------------ Bonferroni and the bootstrap

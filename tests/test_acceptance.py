@@ -254,6 +254,8 @@ def test_ci_installs_the_lockfile_and_runs_ruff_and_pytest(project_root: Path) -
         "contents: read",
         # A pinned image: CPython 3.12.6 is built for Ubuntu 24.04, not for every runner image.
         "runs-on: ubuntu-24.04",
+        # Full history, because integrity checks verify historical checkpoints.
+        "fetch-depth: 0",
     )
     for snippet in required:
         assert snippet in workflow
