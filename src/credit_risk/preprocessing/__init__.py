@@ -1,6 +1,6 @@
 """Preprocessing contracts.
 
-The train-index guard is implemented. Transformers are not.
+The train-index guard and the fold-wise design matrix are implemented.
 """
 
 from credit_risk.preprocessing.pipeline import (

@@ -126,7 +126,14 @@ def restrict_to_development(
 
 
 def load_development_frame() -> tuple[pd.DataFrame, dict[str, object]]:
-    """Check the workbook digest, then return only the saved development rows."""
+    """Check the workbook digest, then return only the saved development rows.
+
+    The workbook is read into memory whole, including the outcome column of
+    the calibration and holdout rows, and the non-development rows are
+    dropped before anything is returned. The partitions are separated after
+    the read, not by reading less. No outcome count, summary, or score is
+    computed from the dropped rows.
+    """
     _zip_path, workbook = acquire_raw_files()
     if sha256_file(workbook) != WORKBOOK_SHA256:
         raise ValueError("workbook checksum does not match the Phase 2 record")

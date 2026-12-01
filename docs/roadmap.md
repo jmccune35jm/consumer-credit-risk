@@ -1,6 +1,6 @@
 # Roadmap
 
-Phase 1 was conditionally approved. Phase 2 was approved. Phase 3 has analyzed the development sample and is awaiting human review before any probability model is fit. No probability-of-default model has been estimated.
+Phase 1 was conditionally approved. Phase 2 was approved. Phase 3 was accepted and the development-sample probability models of Phase 4 followed. Phase 4 was approved subject to the closeout corrections recorded below, and the closeout is awaiting human review before Phase 5. No calibrator has been fit, and no model has scored the calibration or holdout partitions.
 
 Each phase below has an exit condition. An exit condition is a gate on the work, not a result that has already been produced.
 
@@ -46,7 +46,7 @@ Exit criteria:
 
 ## Phase 3 — Exploratory statistical analysis
 
-Status: complete locally, awaiting human review before Phase 4. The report uses the development partition only. Validation and holdout outcomes were not read.
+Status: complete and accepted. The report uses the development partition only. Validation and holdout outcomes were not read.
 
 Entry condition: Phase 2 exit criteria met.
 
@@ -63,7 +63,7 @@ Exit criteria:
 
 ## Phase 4 — Mathematical model development
 
-Status: not started.
+Status: complete locally and approved subject to the closeout corrections below. The closeout is awaiting human review before Phase 5. The comparison used the 18,000 development accounts only.
 
 Entry condition: Phase 3 exit criteria met.
 
@@ -73,17 +73,43 @@ The calibration and holdout indices are not read by the fitting code.
 
 Exit criteria:
 
-- [ ] Likelihood, link, and any penalty written down before the fit
-- [ ] Intercept-only model and logit GLM fit on development indices
-- [ ] Every estimated preprocessing map restricted to the development partition
-- [ ] Development cross-validation used for model and hyperparameter selection
-- [ ] Calibration and holdout partitions untouched by fitting
+- [x] Likelihood, link, and any penalty written down before the fit (`credit_risk.models.training`; the penalty sentence there was corrected to development cross-validation, the same rule as this phase)
+- [x] Intercept-only model and logit GLM fit on development indices
+- [x] Every estimated preprocessing map restricted to the development partition
+- [x] Development cross-validation used for model and hyperparameter selection
+- [x] Calibration and holdout partitions untouched by fitting
+
+What was executed, recorded in `reports/model_development.md` and `reports/model_comparison.json`:
+
+- Stratified 5-fold outer cross-validation with a 3-fold inner search, seed 20261130, shared by every specification. The recorded run took 3,278 seconds.
+- An intercept-only model, an unpenalized limit-only logit, an L2 expanded logit, a random forest, histogram gradient boosting, and a nested procedure that picks the nonlinear family inside each training fold.
+- H1 and H2 on the prospective feature sets, plus labeled sensitivity analyses that are not H1 or H2: permutation importance, a September-exclusion sensitivity, and an engineered-feature comparison.
+- Out-of-fold log loss of 0.5277 for the intercept, 0.5154 for the limit logit, 0.4382 for the expanded logit, 0.4280 for the forest, 0.4286 for boosting, and 0.4285 for the nested procedure.
+
+Methodological amendments, made after the prospective design in `docs/research_protocol.md` sections 1 to 12:
+
+- The protocol called for one nonlinear ensemble. Two families and a nested selection procedure were fit.
+- Histogram gradient boosting replaced XGBoost. The XGBoost releases that support this platform and the Ubuntu CI interpreter require `nvidia-nccl-cu12` on Linux, a 336 MB NVIDIA collective library. XGBoost was not fit.
+- Folds are stratified on the outcome. The protocol said folds would be grouped by `ID`. The identifiers are unique, so grouped folds would be row folds.
+- The final choice between the expanded logit and the nested procedure compared pooled outer-fold log loss, so the outer folds also informed that choice.
+- Average precision uses the step-wise scikit-learn definition. An earlier tie handling was corrected, and the pooled and per-fold values were recomputed from the saved out-of-fold probabilities. Log loss, Brier score, and ROC AUC did not change.
+- The saturated unpenalized logit is reported as a rank-deficient design (rank 68 of 71 columns). Quasi-separation is plausible because of sparse repayment categories, and it has not been established.
+
+Limitations recorded at closeout:
+
+- The boosting L2 regularization value of 10 was the largest value offered in all five outer folds. The random-forest minimum leaf of 50 and 200 trees were also at the edge of the values offered. A setting beyond those edges was not evaluated. The grids were not widened.
+- The bootstrap intervals are conditional on fixed predictions. They may understate the full uncertainty, and their coverage is not known.
+- The stored run used an unbounded random-forest worker count. Estimators now default to at most two workers, and the stored predictions were reproduced under that cap for one outer fold of each family.
+- Under the command sandbox of the development environment, the nested-study pytest test first crashed with a segmentation fault. The same test and the full suite passed when run outside that sandbox. After the worker cap was added, the sandboxed run instead failed because joblib's loky backend could not count physical cores and its warning was raised as an error by pytest. With the core count taken from the worker limit (`LOKY_MAX_CPU_COUNT`, set for the process only when unset), the full suite passed both inside and outside the sandbox. These observations do not establish the root cause of the original segmentation fault. No operating-system setting was changed.
+- The workbook loader reads the whole workbook into memory and then keeps the development rows. Calibration and holdout rows are not returned or analyzed.
+
+Carried into Phase 5: the nested nonlinear procedure is the primary candidate, and the expanded L2 logit is the secondary benchmark. The nested out-of-fold probabilities come from fold-specific family selection, and the development refit selected the random forest. That difference is part of the Phase 5 calibration design.
 
 ## Phase 5 — Model evaluation and calibration
 
 Status: not started.
 
-Entry condition: Phase 4 exit criteria met. One model is frozen before the test partition is opened.
+Entry condition: Phase 4 exit criteria met, and the closeout reviewed. One model is frozen before the test partition is opened. The candidates are the nested nonlinear procedure (primary) and the expanded L2 logit (secondary benchmark), and the mismatch between fold-specific family selection and the development refit has to be handled when the calibrators are fit.
 
 Report logarithmic loss, the Brier score, ROC AUC, and a calibration summary as separate numbers. Fit candidate calibrators on out-of-fold development predictions. Select the calibrator on the validation partition using scores from the model refit on the whole development sample. Apply that same score-generation procedure to the holdout once. Do not use that evaluation to change the model, the features, or the calibrator.
 

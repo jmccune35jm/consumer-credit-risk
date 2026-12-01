@@ -21,6 +21,8 @@ dependencies = [
     "scipy>=1.14,<2",
     "statsmodels>=0.14,<0.15",
     "matplotlib>=3.9,<4",
+    "scikit-learn>=1.6,<2",
+    "threadpoolctl>=3.5,<4",
 ]
 
 [project.optional-dependencies]

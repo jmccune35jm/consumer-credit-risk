@@ -21,11 +21,11 @@ EXPECTED_COMPONENTS = {
     "credit_risk.splits": ("Repository initialization", "implemented"),
     "credit_risk.paths": ("Repository initialization", "implemented"),
     "credit_risk.data": ("Dataset acquisition and validation", "structural_validation_only"),
-    "credit_risk.preprocessing": ("Mathematical model development", "train_index_guard_only"),
+    "credit_risk.preprocessing": ("Mathematical model development", "foldwise_design"),
     "credit_risk.features": ("Mathematical model development", "exploratory_candidates"),
     "credit_risk.statistics": ("Exploratory statistical analysis", "development_sample_only"),
-    "credit_risk.models": ("Mathematical model development", "not_implemented"),
-    "credit_risk.evaluation": ("Model evaluation and calibration", "not_implemented"),
+    "credit_risk.models": ("Mathematical model development", "development_cross_validation"),
+    "credit_risk.evaluation": ("Model evaluation and calibration", "development_oof_metrics"),
     "credit_risk.calibration": ("Model evaluation and calibration", "not_implemented"),
     "credit_risk.economics": ("Economic decision optimization", "not_implemented"),
 }
@@ -190,9 +190,10 @@ def test_library_code_does_not_import_notebooks_or_modeling_frameworks(project_r
         "import nbformat",
         "from nbformat",
         "nbconvert",
-        "sklearn",
-        "xgboost",
+        "import xgboost",
+        "from xgboost",
         "lightgbm",
+        "torch",
     )
     for path in (project_root / "src").rglob("*.py"):
         text = path.read_text(encoding="utf-8")
@@ -200,8 +201,9 @@ def test_library_code_does_not_import_notebooks_or_modeling_frameworks(project_r
             assert term not in text, f"{path.name} contains {term}"
 
 
-def test_modeling_libraries_are_not_installed_ahead_of_their_phase() -> None:
-    for name in ("sklearn", "xgboost", "lightgbm", "torch"):
+def test_unused_modeling_libraries_are_not_installed() -> None:
+    assert importlib.util.find_spec("sklearn") is not None
+    for name in ("xgboost", "lightgbm", "torch"):
         assert importlib.util.find_spec(name) is None
 
 
@@ -248,7 +250,8 @@ def test_lockfile_contains_ubuntu_wheels_for_the_ci_interpreter(project_root: Pa
     ``pandas-2.3.3-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl``,
     ``scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl``,
     ``statsmodels-0.14.6-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl``,
-    and ``matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl``
+    ``matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl``,
+    and ``scikit_learn-1.9.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl``
     on 30 November 2026.
     """
     lock_text = (project_root / "requirements.lock").read_text(encoding="utf-8")
@@ -260,6 +263,7 @@ def test_lockfile_contains_ubuntu_wheels_for_the_ci_interpreter(project_root: Pa
         "f55fa87b6c612ecd6b058f167c53231b1d14e412efe361d3d6e38b3631c73218",
         "19b58cf7474aa9e7e3b0771a66537148b2df9b5884fbf156096c0e6c1ff0469d",
         "df4f7784aca81a94f254c0a2767d592ee25f407e488f5fa7203e51093fb6ca27",
+        "e5d7b18a5b9dca241a74695f3275fa4c895a9dadc72b3d8df5fa9d1083c9b83e",
     )
     for digest in ubuntu_digests:
         assert digest in lock_text
@@ -278,5 +282,6 @@ def test_lockfile_hashes_match_the_installed_tools(project_root: Path) -> None:
         "scipy",
         "statsmodels",
         "matplotlib",
+        "scikit-learn",
     ):
         assert version(distribution) == _locked_version(lock_text, distribution)

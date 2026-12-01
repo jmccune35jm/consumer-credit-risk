@@ -1,6 +1,6 @@
 # Research protocol
 
-Status: revised after the switch to UCI dataset 350, and before any model is fit. Structural checks of the workbook are recorded in `docs/data_dictionary.md`. No partition-level default rate has been computed, and no coefficient has been estimated. The statements below are the design. They are not findings.
+Status: sections 1 to 12 are the prospective design. They were written after the switch to UCI dataset 350 and before any model was fit, and they are kept as written. Structural checks of the workbook are recorded in `docs/data_dictionary.md`. Section 13 records the Phase 4 execution and the amendments made after the design. The statements in sections 1 to 12 are the design. They are not findings, and a later amendment does not rewrite them.
 
 ## 1. Research question and business objective
 
@@ -166,3 +166,50 @@ The decision this rule represents is a hypothetical extension or maintenance of 
 - The documented repayment scale includes `9`, and the value `1` is in the legend, but `9` is absent from every status column and `1` is absent from `PAY_5` and `PAY_6`. Those are observed supports, not corrections.
 - No empirical LGD or EAD will be reported. A hypothetical scenario is not an estimate.
 - Class imbalance is visible in the full-file coding counts. Reweighting the Bernoulli likelihood would change the probability being estimated and is not part of the protocol. Costs belong in the threshold.
+
+## 13. Phase 4 execution record and amendments
+
+This section was added after Phase 4 ran. It is separate from the prospective design above. Everything in it is either an observed fact about the executed work or a recorded departure from sections 1 to 12.
+
+### 13.1 What was executed
+
+Development cross-validation on the 18,000 development accounts: an intercept-only model, an unpenalized limit-only logit, an L2 expanded logit, a random forest, histogram gradient boosting, and a nested procedure that chooses the nonlinear family inside each outer training fold. The selection score was logarithmic loss. The calibration and holdout partitions were not read by the fitting code, and no calibrator was fit. H3 and H4 are untested, and sections 8, 10, and 11 still describe the design for them.
+
+### 13.2 Outcomes of H1 and H2 on development cross-validation
+
+These are outcomes of the prospective comparisons, and they do not change the hypotheses.
+
+- H2: out-of-fold log loss was 0.5154 for the limit-only logit and 0.4382 for the expanded logit, a difference of -0.0772 (percentile interval -0.0829 to -0.0713).
+- H1: out-of-fold log loss was 0.4382 for the expanded logit and 0.4285 for the nested nonlinear procedure, a difference of -0.0096 (percentile interval -0.0119 to -0.0072). The nonlinear procedure had the lower loss in each of the five outer folds.
+- The percentile intervals resample accounts with the predictions held fixed. They are conditional on those predictions and may understate the full uncertainty. Their coverage is not known.
+
+### 13.3 Amendments to the design
+
+1. Section 8 calls for one nonlinear ensemble. Phase 4 fit a random forest and a histogram gradient-boosting model and a nested selection procedure.
+2. XGBoost was not fit. The releases that support macOS 12 arm64 and the Ubuntu manylinux x86_64 interpreter require `nvidia-nccl-cu12` on Linux, a 336 MB NVIDIA collective library. Histogram gradient boosting from scikit-learn replaced it.
+3. Section 7 says folds are grouped by `ID`. The folds are stratified on the outcome. Identifiers are unique, so a grouped fold and a row fold coincide, and stratification is an addition that the protocol did not specify. Stratification is not a person-level grouping, and person-level dependence is not blocked.
+4. Section 9 lists average precision among the reported rank summaries without a tie rule. The step-wise definition used by scikit-learn is the rule. A first implementation that broke ties by row order was corrected, and the affected aggregates were recomputed from the saved out-of-fold probabilities.
+5. Permutation importance, a September-exclusion sensitivity, and an engineered-feature comparison were added as labeled analyses. They are not H1 or H2, and they did not change the prospective feature sets.
+6. Estimators default to at most two workers, set by `credit_risk.resources`. The stored run used an unbounded random-forest worker count.
+
+### 13.4 Reuse of outer-fold performance in the final choice
+
+The nested search chooses the nonlinear family and its hyperparameters inside each outer training fold, so the outer test rows do not influence those choices. The final choice between the expanded logit and the nested procedure is a different step. It compared pooled outer-fold log loss, so the outer folds that evaluate the procedures also informed which one was carried forward. The nested procedure had the lower loss in each outer fold and the final choice is between two candidates, but the reuse is not removed and it is a source of optimism in the carried-forward score.
+
+### 13.5 Grid boundary
+
+The gradient-boosting L2 regularization value of 10 was the largest value offered in all five outer folds. The random-forest minimum leaf of 50 and 200 trees were also at the edge of the values offered in all five folds. A setting beyond those edges was not evaluated and might have scored better. The grids were not widened. They are partial designs, not full factorials.
+
+### 13.6 Carried into Phase 5
+
+The nested nonlinear procedure is the primary candidate. The expanded L2 logit is a secondary benchmark. The out-of-fold probabilities of the nested procedure come from fold-specific family selection: random forest in folds 0 and 2, gradient boosting in folds 1, 3, and 4. The full-development refit selected the random forest with 200 trees, maximum depth 12, minimum leaf 50, and `max_features` 0.5. Section 8 fits candidate calibrators on the out-of-fold probabilities and applies them to the refit. Those two sets of probabilities do not come from one fixed estimator, and Phase 5 has to consider that difference when it fits and evaluates the calibrators.
+
+### 13.7 Integrity record
+
+- Workbook SHA-256: `30c6be3abd8dcfd3e6096c828bad8c2f011238620f5369220bd60cfc82700933`.
+- Partition file SHA-256: `9bd583873450c49346625fccf6465b2d6b7dd842e36ae75c3a7ac7df16e789a8`, recorded here after Phase 4. No digest of this file was recorded before. The file's modification time precedes every Phase 4 artifact, its embedded workbook digest matches, and its membership was regenerated from the Phase 2 rule and matches exactly. The rule is `grouped_split` on the identifier column with seed 20261130 at NumPy 2.5.5. The file was not rewritten.
+- The workbook loader reads the whole source workbook into memory and then restricts every analytical operation to the development rows. Calibration and holdout rows, including their outcome column, are in memory for that moment. They are not returned, summarized, scored, or analyzed. The separation is enforced after the read.
+- The saturated unpenalized logit has a rank-deficient design (rank 68 of 71 columns) and a singular matrix. Sparse repayment categories make quasi-separation plausible, and it has not been established. The Wald intervals for that fit are withheld.
+- In the exploratory logit, the estimated conditional association of average utilization with the log odds of default is close to zero (odds ratio 0.9995, interval 0.9873 to 1.0119), and the interval includes 1. That describes that specification and sample.
+- The pooled intercept-only ROC AUC of 0.4999 differs slightly from 0.5 because each outer fold predicts its own training-fold prevalence. The constant score therefore differs between folds, and pooling orders accounts across folds by those small differences.
+- Under the command sandbox of the development environment, the nested-study pytest test first crashed with a segmentation fault. The same test and the full suite passed when run outside that sandbox. After the worker cap was added, the sandboxed run instead failed because joblib's loky backend could not count physical cores and its warning was raised as an error by pytest. With the core count taken from the worker limit (`LOKY_MAX_CPU_COUNT`, set for the process only when unset), the full suite passed both inside and outside the sandbox. These observations do not establish the root cause of the original segmentation fault. No operating-system setting was changed.

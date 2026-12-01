@@ -1,7 +1,7 @@
 """Model training.
 
 The likelihood and the baseline GLM are specified in ``training.py``.
-Nothing has been fit.
+Development-sample cross-validation lives in ``study.py``.
 """
 
 from credit_risk.models.training import IMPLEMENTATION_STATUS, SCHEDULED_PHASE

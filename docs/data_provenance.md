@@ -39,6 +39,14 @@ https://archive.ics.uci.edu/static/public/350/default+of+credit+card+clients.zip
 | `data/raw/default+of+credit+card+clients.zip` | 5,539,494 | `56c885f84457f6680f8438f02bfcdac9579323d8a94465ee5f26e32baa727602` |
 | `default of credit card clients.xls`, the only zip member, dated 22 May 2023 15:22 inside the archive | 5,539,328 | `30c6be3abd8dcfd3e6096c828bad8c2f011238620f5369220bd60cfc82700933` |
 
+Derived file, untracked under `artifacts/`:
+
+| File | SHA-256 |
+| --- | --- |
+| `artifacts/uci350_partition_indices.json`, recorded after Phase 4 | `9bd583873450c49346625fccf6465b2d6b7dd842e36ae75c3a7ac7df16e789a8` |
+
+No digest of the partition file was recorded before Phase 4. The file embeds the workbook digest above, carries no outcome field, and was written at Phase 2. Its membership matches an in-memory regeneration of `grouped_split` on the `ID` column with seed 20261130 at NumPy 2.5.5. `tests/test_phase4_closeout.py` checks that digest and that regeneration when the workbook is present.
+
 The catalogue lists the spreadsheet at 5.3 MB. The local byte counts are the measured sizes. Both files match the ignore rules for `*.zip` and `*.xls`.
 
 The UCI API also names `https://archive.ics.uci.edu/static/public/350/data.csv`. That CSV was not downloaded. The spreadsheet in the official zip is the file this project parses.

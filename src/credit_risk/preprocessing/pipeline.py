@@ -7,9 +7,8 @@ called. Fitting them on validation or test rows uses those rows in the
 model.
 
 ``TrainOnlyFit`` records the training indices after
-``assert_training_indices`` accepts them. It does not estimate a credit
-quantity. Concrete transformers belong to mathematical model development
-and are not implemented.
+``assert_training_indices`` accepts them. Fold-wise scaling and categorical
+coding live in ``design.py`` and call the same guard.
 """
 
 from collections.abc import Sequence
@@ -18,7 +17,7 @@ from typing import Self
 from credit_risk.splits import IndexSplit, assert_training_indices
 
 SCHEDULED_PHASE = "Mathematical model development"
-IMPLEMENTATION_STATUS = "train_index_guard_only"
+IMPLEMENTATION_STATUS = "foldwise_design"
 
 
 class TrainOnlyFit:

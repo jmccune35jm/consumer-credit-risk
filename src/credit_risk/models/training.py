@@ -1,6 +1,7 @@
 """Conditional probability of default.
 
-No coefficient has been estimated.
+Development-sample coefficients are estimated by ``credit_risk.models.study``.
+Calibration and holdout outcomes are not read here.
 
 Once a default definition exists, the estimand is
 
@@ -21,9 +22,10 @@ canonical-link GLM
 
     logit p(x) = beta_0 + beta' x.
 
-The coefficients of that GLM are changes in log odds. An L2 penalty, if
-one is introduced, is part of the objective and its strength is selected
-on the validation proper score. It is not selected on the test partition.
+The coefficients of that GLM are changes in log odds. An L2 penalty, when
+one is used, is part of the objective. Its strength is selected by
+logarithmic loss inside the development cross-validation, not on the
+calibration partition and not on the holdout.
 
 Consumer default samples are expected to be unbalanced. Reweighting the
 likelihood to equalize the two classes changes the probability being
@@ -36,6 +38,6 @@ this baseline on a strictly proper validation score.
 """
 
 SCHEDULED_PHASE = "Mathematical model development"
-IMPLEMENTATION_STATUS = "not_implemented"
+IMPLEMENTATION_STATUS = "development_cross_validation"
 
 __all__ = ["IMPLEMENTATION_STATUS", "SCHEDULED_PHASE"]

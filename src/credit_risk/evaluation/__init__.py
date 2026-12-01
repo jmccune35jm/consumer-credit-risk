@@ -1,6 +1,7 @@
 """Model evaluation.
 
-Metric definitions are documented in ``metrics.py``. None are computed.
+Logarithmic loss, the Brier score, and the rank summaries are implemented
+in ``metrics.py``. Calibration maps are not fit here.
 """
 
 from credit_risk.evaluation.metrics import IMPLEMENTATION_STATUS, SCHEDULED_PHASE
