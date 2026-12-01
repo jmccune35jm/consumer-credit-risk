@@ -1,6 +1,6 @@
 # Roadmap
 
-Phase 1 was conditionally approved. Phase 2 was approved. Phase 3 was accepted and the development-sample probability models of Phase 4 followed. Phase 4 was approved at commit `c2d4d7e`. Phase 5 (calibration and validation-sample evaluation) was approved at commit `a020008`. Phase 6 (economic decisions, policy sensitivity and fairness assessment) was approved at commit `ff71e11`. The final holdout evaluation (designated Phase 7) was executed once under the frozen specification and approved at commit `6054c80` (`docs/research_protocol.md` section 16). The engineering closeout (Phase 7B, section 17) was approved at commit `66e770b`. Phase 7 is closed through a human-approved scope amendment to its clean-environment criterion (see Phase 7 below). Phase 8A, the public repository preparation and publication readiness review (`docs/research_protocol.md` section 18), is complete locally. No remote exists and nothing has been published.
+Phase 1 was conditionally approved. Phase 2 was approved. Phase 3 was accepted and the development-sample probability models of Phase 4 followed. Phase 4 was approved at commit `c2d4d7e`. Phase 5 (calibration and validation-sample evaluation) was approved at commit `a020008`. Phase 6 (economic decisions, policy sensitivity and fairness assessment) was approved at commit `ff71e11`. The final holdout evaluation (designated Phase 7) was executed once under the frozen specification and approved at commit `6054c80` (`docs/research_protocol.md` section 16). The engineering closeout (Phase 7B, section 17) was approved at commit `66e770b`. Phase 7 is closed through a human-approved scope amendment to its clean-environment criterion (see Phase 7 below). Phase 8A, the public repository preparation and publication readiness review (`docs/research_protocol.md` section 18), was approved at commit `8f1e7c4`. Phase 8B.1, the release preparation (section 19), is complete locally. No remote exists, no tag has been created and nothing has been published.
 
 Each phase below has an exit condition. An exit condition is a gate on the work, not a result that has already been produced.
 
@@ -170,7 +170,7 @@ Exit criteria:
 
 ## Phase 8 — GitHub publication
 
-Status: Phase 8A (public repository preparation and publication readiness review) is complete locally. Phase 8B (creating the remote, pushing, and hosted continuous integration) has not started. No remote exists.
+Status: Phase 8A (public repository preparation and publication readiness review) is approved. Phase 8B.1 (release preparation: version 1.0.0, package metadata, release notes) is complete locally. Creating the remote, pushing, hosted continuous integration and the `v1.0.0` tag have not started. No remote exists and no tag exists.
 
 Entry condition: Phase 7 exit criteria met, and a human has agreed to publish.
 

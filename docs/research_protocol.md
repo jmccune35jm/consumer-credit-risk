@@ -435,11 +435,27 @@ The workflow (`.github/workflows/ci.yml`) targets `ubuntu-latest` with CPython 3
 
 ### 18.6 Recommended publication metadata
 
-Recommendations only. No repository or release was created.
+These were recommendations in Phase 8A. The human review changed the description and the version, which are recorded in section 19.1. No repository or release was created.
 
 - Repository name: `consumer-credit-risk`, which matches the package and the checkout directory.
-- Description: "Reproducible consumer credit default modeling: calibrated probabilities, cost-based accept/reject thresholds and a frozen-protocol holdout evaluation on the UCI Taiwan credit-card data. Research project, not a production model."
-- Topics: `credit-risk`, `probability-of-default`, `machine-learning`, `model-calibration`, `scikit-learn`, `random-forest`, `statistics`, `bootstrap`, `decision-theory`, `reproducible-research`, `fairness`, `python`.
-- Initial release tag: `v0.1.0`, which matches `pyproject.toml`, applied to the commit on which hosted CI first passes.
-- Release notes: first public release of a research portfolio project. States the 30,000-record split (18,000 development, 6,000 validation, 6,000 holdout), the holdout results of the random forest (ROC AUC 0.7784, log loss 0.4338, Brier 0.1367), the six of six supported frozen comparisons with Bonferroni-adjusted intervals, the interpretation limits, the verified and unperformed reproducibility checks, and the MIT and CC BY 4.0 licensing. It does not describe the model as production-ready and links the model card.
+- Topics (not yet approved): `credit-risk`, `probability-of-default`, `machine-learning`, `model-calibration`, `scikit-learn`, `random-forest`, `statistics`, `bootstrap`, `decision-theory`, `reproducible-research`, `fairness`, `python`.
 
+## 19. Phase 8B.1 release preparation record
+
+Phase 8B.1 prepared the release. It changed no model, methodology, threshold, calibrator, demographic definition or computed result, did not refit a model, score the holdout, regenerate predictions or repeat an experiment, and created no remote, tag or release. It started from commit `8f1e7c4`, which the human review approved.
+
+### 19.1 Approved publication decisions
+
+- Repository name: `consumer-credit-risk`.
+- Repository description: "Reproducible quantitative credit risk research combining econometrics, machine learning, probability calibration assessment, and cost-sensitive decision optimization."
+- Initial release version: `v1.0.0`. The version represents the completed research release, not production readiness. The tag is planned for the commit on which hosted continuous integration first passes, and it does not exist yet.
+- The repository is created private first, and made public only after human approval.
+- The Git history and the author metadata are preserved.
+
+### 19.2 Package metadata
+
+`pyproject.toml` now declares version 1.0.0 (agreeing with `credit_risk.__version__`), the approved description, the MIT license as an SPDX expression with `LICENSE` as the license file, and the author name that already appears in `LICENSE`. The Pre-Alpha classifier was removed and no other maturity classifier was added. The build requires setuptools 77 or newer, which the SPDX form needs, and the lockfile already pins setuptools 84.2.1. Re-resolving the dependencies against the existing lock gives the same 34 packages and the same 737 hashes, and `requirements.lock` is unchanged. A wheel and a source distribution built in a throwaway environment carry the MIT license metadata, contain no data or artifacts, and install with `pip check` clean. The CC BY 4.0 dataset attribution remains in `README.md`, `docs/data_provenance.md` and the `LICENSE` scope note.
+
+### 19.3 Documentation
+
+The README names the planned release version without a hosted-CI badge or any claim that hosted CI has run, and `docs/release_notes_v1.0.0.md` holds the release notes with the unchanged interpretation limits and the verification status, including the checks that were not performed.

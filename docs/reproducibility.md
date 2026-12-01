@@ -7,7 +7,7 @@ This page gives the commands that recreate the environment, acquire the data and
 | Category | Status |
 | --- | --- |
 | Clean-environment installation from the hash-pinned lockfile on CPython 3.12.6 | Verified (macOS, Phase 7B). |
-| Automated tests | Verified: 354 tests pass in the project environment and in the clean environment. Tests that need gitignored research artifacts skip with a stated reason when the artifacts are absent. A fresh clone of the committed tree with no artifacts, installed from the lockfile and run with the workflow's commands on macOS, gave 338 passed and 16 skipped. That is a local simulation of the hosted job, not a hosted result. |
+| Automated tests | Verified: 355 tests pass in the project environment. In the clean environment 354 passed at Phase 7B, before one package-metadata test was added for the 1.0.0 release. Tests that need gitignored research artifacts skip with a stated reason when the artifacts are absent. A fresh clone of the committed tree with no artifacts, installed from the lockfile and run with the workflow's commands on macOS, gave 339 passed and 16 skipped (355 tests). That is a local simulation of the hosted job, not a hosted result. |
 | Dataset acquisition and partition reconstruction | Verified: the official UCI download matched both recorded SHA-256 digests and reproduced the partition digest exactly. |
 | Empirical artifact integrity | Verified: every stored result, digest and the evaluation receipt were checked against the stored artifacts. |
 | Report regeneration from stored artifacts | Verified: every report, figure and notebook regenerates from the stored artifacts, with only timing and git-head metadata differing. |

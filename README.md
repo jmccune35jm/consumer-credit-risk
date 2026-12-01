@@ -4,6 +4,8 @@ A reproducible study of next-month default for credit-card accounts. It estimate
 
 > **Research portfolio project, not a production credit model.** It uses one public 2005 Taiwanese card portfolio and hypothetical costs. It does not demonstrate real financial savings, regulatory compliance, causal effects or out-of-time performance. See [Research limitations](#research-limitations).
 
+Planned release version: **v1.0.0**, a completed research release and not a claim of production readiness. Release notes are in [`docs/release_notes_v1.0.0.md`](docs/release_notes_v1.0.0.md).
+
 ## Key results
 
 | | |

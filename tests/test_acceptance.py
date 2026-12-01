@@ -130,8 +130,21 @@ def test_runtime_is_cpython_3_12() -> None:
 def test_package_version_matches_pyproject(project_root: Path) -> None:
     project = tomllib.loads((project_root / "pyproject.toml").read_text(encoding="utf-8"))
     assert project["project"]["name"] == "consumer-credit-risk"
-    assert project["project"]["version"] == credit_risk.__version__ == "0.1.0"
+    assert project["project"]["version"] == credit_risk.__version__ == "1.0.0"
     assert project["project"]["requires-python"] == ">=3.12,<3.13"
+
+
+def test_package_metadata_declares_the_mit_license_and_no_maturity_classifier(
+    project_root: Path,
+) -> None:
+    project = tomllib.loads((project_root / "pyproject.toml").read_text(encoding="utf-8"))
+    declared = project["project"]
+    assert declared["license"] == "MIT"
+    assert declared["license-files"] == ["LICENSE"] and (project_root / "LICENSE").exists()
+    # A development-status classifier would assert a maturity this research release does not claim.
+    assert not any(c.startswith("Development Status") for c in declared["classifiers"])
+    assert not any(c.startswith("License ::") for c in declared["classifiers"])
+    assert "cost-sensitive decision optimization" in declared["description"]
 
 
 def test_pyproject_declares_phase1_dependencies(project_root: Path) -> None:
