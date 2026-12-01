@@ -35,6 +35,23 @@ from credit_risk.paths import project_root
 
 Result = dict[str, object]
 
+# Explicit row orders, so the text does not depend on dictionary order.
+SMD_ORDER = ("prevalence", "limit_bal", "age", "september_delinquent_share", "female_share")
+STAGE_ORDER = (
+    "verify_preconditions",
+    "reconstruct_and_verify",
+    "score_and_freeze_predictions",
+    "reveal_outcome_and_write_arrays",
+    "analysis",
+    "total",
+)
+
+
+def _ratio_key(label: str) -> float:
+    """Sort key for a scenario label such as ``"7.5:1"``."""
+    return float(label.split(":")[0])
+
+
 __all__ = ["build_report", "hypothesis_status", "unexpected_findings"]
 
 MODEL_LABEL = {
@@ -485,7 +502,8 @@ def _composition(result: Result) -> str:
             num(smd["holdout_vs_development"][name], 4, signed=True),
             num(smd["holdout_vs_validation"][name], 4, signed=True),
         ]
-        for name in smd["holdout_vs_development"]
+        for name in SMD_ORDER
+        if name in smd["holdout_vs_development"]
     ]
     return "\n".join(
         [
@@ -1091,7 +1109,8 @@ def _fairness(result: Result) -> str:
     rows = []
     for name in ATTRIBUTE_ORDER:
         block = comparison["attributes"][name]["acceptance_rate_ranges"]
-        for scenario, record in block.items():
+        for scenario in sorted(block, key=_ratio_key):
+            record = block[scenario]
             h = record["acceptance_rate"]["holdout"]
             v = record["acceptance_rate"]["validation"]
             rows.append(
@@ -1220,7 +1239,10 @@ def _reproduction(receipt: Result) -> str:
 
 def _runtime(result: Result, receipt: Result) -> str:
     stages = receipt["runtime_seconds"]
-    rows = [[k.replace("_", " "), f"{v:,.1f}"] for k, v in stages.items()]
+    ordered = [k for k in STAGE_ORDER if k in stages] + [
+        k for k in sorted(stages) if k not in STAGE_ORDER
+    ]
+    rows = [[k.replace("_", " "), f"{stages[k]:,.1f}"] for k in ordered]
     return table(["Stage", "Seconds"], rows)
 
 

@@ -376,8 +376,8 @@ def _fairness(result: dict[str, object], path: Path) -> Path:
     )["fairness"]
     holdout = result["fairness"]  # type: ignore[index]
     scenario = "5:1"
-    attributes = list(holdout["attributes"])
-    figure, axes = plt.subplots(1, len(attributes), figsize=(16, 5.6), sharey=True)
+    attributes = [a for a in ("SEX", "AGE", "EDUCATION", "MARRIAGE") if a in holdout["attributes"]]
+    figure, axes = plt.subplots(1, len(attributes), figsize=(19, 5.6), sharey=False)
     for ax, attribute in zip(axes, attributes, strict=True):
         groups_h = {
             g["label"]: g
@@ -409,7 +409,7 @@ def _fairness(result: dict[str, object], path: Path) -> Path:
         ax.set_yticks(range(len(labels)))
         ax.set_yticklabels(
             [
-                f"{label[:34]}{' †' if groups_h[label]['status'] == 'small' else ''}"
+                f"{label[:26]}{' †' if groups_h[label]['status'] == 'small' else ''}"
                 for label in labels
             ],
             fontsize=8,

@@ -1,6 +1,6 @@
 # Roadmap
 
-Phase 1 was conditionally approved. Phase 2 was approved. Phase 3 was accepted and the development-sample probability models of Phase 4 followed. Phase 4 was approved at commit `c2d4d7e`. Phase 5 (calibration and validation-sample evaluation) was approved at commit `a020008`. Phase 6 (economic decisions, policy sensitivity and fairness assessment) is complete locally and awaiting human review. It used the validation sample only, under an evaluation protocol frozen before any economic result was computed. The final holdout has not been evaluated.
+Phase 1 was conditionally approved. Phase 2 was approved. Phase 3 was accepted and the development-sample probability models of Phase 4 followed. Phase 4 was approved at commit `c2d4d7e`. Phase 5 (calibration and validation-sample evaluation) was approved at commit `a020008`. Phase 6 (economic decisions, policy sensitivity and fairness assessment) was approved at commit `ff71e11`. The final holdout evaluation (designated Phase 7) was executed once under the frozen specification and is complete locally, awaiting human review before any publication step (`docs/research_protocol.md` section 16).
 
 Each phase below has an exit condition. An exit condition is a gate on the work, not a result that has already been produced.
 
@@ -121,8 +121,8 @@ Exit criteria:
 
 - [x] Proper scores and the rank statistic reported separately
 - [x] Calibrator candidates fit on out-of-fold development predictions, and selected on validation under a rule frozen in advance
-- [ ] Holdout evaluation uses the same refit and the same calibrator as the validation comparison (not started: the holdout is scored once, after Phase 6 freezes the threshold)
-- [ ] Holdout evaluation performed once and not used to select the model (not started)
+- [x] Holdout evaluation uses the same refit and the same calibrator as the validation comparison (done in the final holdout evaluation: the frozen models reproduced the validation predictions to 2.5e-14 before the holdout was scored)
+- [x] Holdout evaluation performed once and not used to select the model (receipt digest `85bd03379169670d7ca7c61ed53580a0666356d8f0940c60c11f3ad8c2d46c01`; the runner refuses a second run)
 
 ## Phase 6 — Economic decision optimization
 
@@ -143,7 +143,7 @@ Exit criteria:
 - [x] Sensitivity of the decision to the cost ratio reported (ten ratios, a dense grid and capacity constraints)
 - [x] No invented loss given default or exposure
 - [x] No regulatory capital claim
-- [x] Final evaluation protocol frozen before any holdout evaluation (not executed)
+- [x] Final evaluation protocol frozen before any holdout evaluation (executed afterwards, once)
 
 ## Phase 7 — Testing and documentation
 

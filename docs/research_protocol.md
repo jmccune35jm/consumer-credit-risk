@@ -340,3 +340,28 @@ Recorded in `reports/bootstrap_precision_amendment.json` (digest `f6caa2ac60fa44
 `reports/final_evaluation_configuration.json` (digest `53ed982b3d669d878d0800674fcc463da38a1e24ad66b0ed97d5582cfa156650`, file SHA-256 `c7e4213fe4acfb7f272dd792a6a85ed0e639d829b5fed0c05bb3b033f721c8a6`) fixes the frozen models, the metrics, the descriptive procedures and their seeds, the outputs and the order of operations (verify, predict, freeze and checksum predictions, only then reveal outcomes). The runner has a sealed outcome object that releases the holdout outcomes only for the frozen prediction file's SHA-256, and a guard that refuses a second evaluation. The receipt is written in two stages and carries its own digest.
 
 Only the six frozen comparisons are inferential. Everything else on the holdout, including predictive intervals, calibration, ten-ratio economics and the fairness audit, is descriptive. Development cross-validation decided H1 and H2. H3 does not apply because the identity calibration was selected. A holdout result does not establish performance on a future period, because the holdout is a same-period random sample of the same snapshot.
+
+### 16.5 Order of events
+
+1. Pre-evaluation records and code committed at `757731c` (clean tree), after a rehearsal on the validation sample as a stand-in for the holdout. The rehearsal exercised the runner, the evaluate-once guard and artifact verification, and its results were discarded.
+2. The runner verified every item in section 16.2. The frozen models reproduced the apparent development log loss exactly, the validation predictions to 2.5e-14 and the isotonic knots exactly.
+3. The holdout features were loaded with the outcome column removed. Membership was verified. Predictions were written and their SHA-256 recorded in receipt stage 1.
+4. The outcomes were released only against that digest and every result was computed. The receipt was completed in stage 2.
+
+### 16.6 Execution record
+
+Executed once on 2026-12-01 (UTC), 82.7 seconds. Receipt digest `85bd03379169670d7ca7c61ed53580a0666356d8f0940c60c11f3ad8c2d46c01`. Results are in `reports/final_evaluation.md` and `reports/final_evaluation.json`. Recomputing every result from the frozen arrays equals the stored result, and regenerating the predictions from the frozen specification agrees to 2.2e-16.
+
+- The holdout has 6,000 accounts and 1,335 defaults (prevalence 22.25%). It is a random partition of the same snapshot, and its composition is close to development and validation.
+- Primary random forest (identity): ROC AUC 0.7784, log loss 0.4338, Brier 0.1367, average precision 0.5421. No holdout-minus-validation interval excludes zero. Identity calibration remains reasonable (O/E 1.005 [0.962, 1.048], slope 1.007 [0.944, 1.076], ECE 0.0089 against a sampling floor of 0.0116).
+- All six confirmatory comparisons are supported at the Bonferroni level 1 - 0.05/6 with 20,000 replicates, and all agree with the verdicts the original 2,000-replicate specification would give.
+- Unfavorable or unexpected, all descriptive: the random forest's log-loss advantage over the isotonic benchmark has an interval that includes zero; at 1:1 the isotonic logit's own economic rule had a slightly lower realized cost (0.0043, interval excluding zero); two EDUCATION groups have calibration intervals excluding zero; 16 of 108 fairness differences changed sign between validation and holdout. None changed the model, a threshold or a group definition.
+- Hypotheses: H1 and H2 supported on development cross-validation, with the holdout repeat of H1 in the same direction. H3 not applicable. H4 holds at 9 of 10 ratios by construction, and the family shows lower realized cost.
+
+### 16.7 Phase 7 limitations
+
+Same-period evaluation on one 2005 snapshot, hypothetical costs, intervals conditional on fixed predictions, an already examined validation sample, unadjusted descriptive intervals outside the family, and a fairness audit that is descriptive. No claim about future performance, profitability, causality, compliance or commercial readiness.
+
+### 16.8 Presentation correction after the run
+
+After the evaluation, the fairness figure was found to share its y axis across the four attribute panels, which put one attribute's group labels on all four. The report and the summary also depended on dictionary order in three tables. Both were presentation-only fixes made without changing any computed value: the figure no longer shares the axis, the tables use explicit orders, and the renderer normalizes its inputs through a JSON round trip so a full run and `--render-only` write identical text. The stored result and receipt were not modified.

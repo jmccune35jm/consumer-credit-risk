@@ -125,7 +125,13 @@ def _write_notebook(markdown: str, fairness: str, path: Path, result: dict[str, 
 
 
 def write_outputs(result: dict[str, object], receipt: dict[str, object]) -> list[Path]:
-    """Render the six figures, the reports, the model card, the summary and the notebook."""
+    """Render the six figures, the reports, the model card, the summary and the notebook.
+
+    The inputs are first normalized through a JSON round trip, which is what the stored result
+    and receipt look like, so a full run and a ``--render-only`` run produce identical text.
+    """
+    result = json.loads(json.dumps(result, sort_keys=True))
+    receipt = json.loads(json.dumps(receipt, sort_keys=True))
     root = project_root()
     arrays = load_arrays()
     holdout = {"y": arrays["y"], PRIMARY: arrays["p"][PRIMARY], BENCHMARK: arrays["p"][BENCHMARK]}  # type: ignore[index]

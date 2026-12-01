@@ -1,0 +1,138 @@
+{
+  "bootstrap_amendment": {
+    "file_sha256": "260ee2ec865123f7215a31fe70bc2854193e1fb7c0429c05acd5834f76c9db5a",
+    "recorded_at_head": "ff71e1140c9915119a8e5bd56d2928e6d8e4dba1",
+    "recorded_at_utc": "2026-12-01T04:36:31Z",
+    "sha256": "f6caa2ac60fa44f36715277aa75e3b20b8691dc7902de70681dc36f3460421a0"
+  },
+  "environment": {
+    "implementation": "CPython",
+    "machine": "arm64",
+    "matches_frozen_record": true,
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "pandas": "2.3.3",
+      "scikit-learn": "1.9.1",
+      "scipy": "1.18.1",
+      "statsmodels": "0.14.6",
+      "threadpoolctl": "3.8.0",
+      "xlrd": "2.0.2"
+    },
+    "platform": "macOS-12.5.1-arm64-arm-64bit",
+    "python": "3.12.6",
+    "requirements_lock_sha256": "4c19082c8e666ce6f84d60d2dac80f9d8be8c0fbda34d34ed451660402369367"
+  },
+  "evaluation_command": "python -m credit_risk.holdout.runner",
+  "evaluation_configuration": {
+    "file_sha256": "c7e4213fe4acfb7f272dd792a6a85ed0e639d829b5fed0c05bb3b033f721c8a6",
+    "recorded_at_head": "ff71e1140c9915119a8e5bd56d2928e6d8e4dba1",
+    "recorded_at_utc": "2026-12-01T04:36:31Z",
+    "sha256": "53ed982b3d669d878d0800674fcc463da38a1e24ad66b0ed97d5582cfa156650"
+  },
+  "git": {
+    "approved_checkpoint": "ff71e11",
+    "branch": "main",
+    "checkpoint_is_ancestor_of_head": true,
+    "head": "757731c3d32f0398538f0a80d616199947888852",
+    "working_tree_clean": true
+  },
+  "holdout": {
+    "arrays_content_sha256": "7323958184661db9495fb9fd6050470ec18151732e6051a58bae9d11e1a8f838",
+    "membership": {
+      "holdout_identifier_set_sha256": "8ac50cd621450df6e4cddff6e96ebddea0ca7e64f7c3533e2628929035a85b5a",
+      "holdout_identifiers_disjoint_from_other_partitions": true,
+      "holdout_identifiers_unique": true,
+      "n_development": 18000,
+      "n_holdout": 6000,
+      "n_validation": 6000,
+      "partitions_cover_table": true,
+      "partitions_disjoint": true
+    },
+    "n": 6000,
+    "n_default": 1335,
+    "outcome_read_before_freeze": false,
+    "predictions_content_sha256": "bb83dbab40ccf6649d98b0d974ad99886ecf4f479b2b13bc7d556ce23b993363",
+    "predictions_frozen_at_utc": "2026-12-01T04:43:29Z",
+    "predictions_sha256": "707bdb1b1cefded8c2b8ad55ff975cec700b218887244843f11bf0690b4796d7",
+    "prevalence": 0.2225,
+    "unseen_category_rows": {
+      "PAY_0": 0,
+      "PAY_2": 0,
+      "PAY_3": 0,
+      "PAY_4": 2,
+      "PAY_5": 0,
+      "PAY_6": 0
+    }
+  },
+  "input_digests": {
+    "calibration_protocol_file_sha256": "f04e4d3666c01909352377f5a1a56a518a72cae54f45c931b78002197fa54611",
+    "calibration_results_sha256": "7dc78de930360715e7ed7e8734b35eaec667abd057fe4f639669eb1cd9c504b0",
+    "development_oof_sha256": "f56b8d99c714dbf637effac6727a36f580151c7c077be220fef4215fc638b106",
+    "isotonic_knots_sha256": "772200aeba2a226710938118c9575165a43223f02224a152cb4bf6f821d492cc",
+    "partition_sha256": "9bd583873450c49346625fccf6465b2d6b7dd842e36ae75c3a7ac7df16e789a8",
+    "validation_predictions_sha256": "c547f65cef903ef94486c8e0fbc05095c38103414c461467f45516e9d406e368",
+    "workbook_sha256": "30c6be3abd8dcfd3e6096c828bad8c2f011238620f5369220bd60cfc82700933"
+  },
+  "note": "the receipt digest is the SHA-256 of this record without its own 'sha256' field",
+  "original_manifest": {
+    "confirmatory_family_matches": true,
+    "frozen_at_utc": "2026-12-01T03:32:38Z",
+    "manifest_file_sha256": "b9b280502daa744e92a220fd7a024bc0637941000c7561716e0bfc072eae66b0",
+    "protocol_digest_recomputed": "ed4d50d91ea378e773675672aec461ff0f79af01c93590a041c1fc09b3926c2b",
+    "protocol_digest_stored": "ed4d50d91ea378e773675672aec461ff0f79af01c93590a041c1fc09b3926c2b"
+  },
+  "reconstruction": {
+    "apparent_development_log_loss": {
+      "expanded_logit": {
+        "absolute_difference": 0.0,
+        "refit": 0.43499908876493015,
+        "stored": 0.43499908876493015
+      },
+      "random_forest": {
+        "absolute_difference": 0.0,
+        "refit": 0.3981649325876889,
+        "stored": 0.3981649325876889
+      }
+    },
+    "calibrators_fit_on": "development out-of-fold predictions and outcomes only",
+    "isotonic_knot_max_absolute_difference": {
+      "expanded_logit/oof/isotonic": 0.0,
+      "random_forest/mixed/isotonic": 0.0,
+      "random_forest/rfoof/isotonic": 0.0
+    },
+    "n_development": 18000,
+    "n_validation": 6000,
+    "tolerance": 1e-09,
+    "training_rows_are_development_only": true,
+    "validation_prediction_max_absolute_difference": {
+      "cand__expanded_logit/identity": 0.0,
+      "cand__expanded_logit/oof/beta": 0.0,
+      "cand__expanded_logit/oof/isotonic": 0.0,
+      "cand__expanded_logit/oof/logistic": 0.0,
+      "cand__random_forest/identity": 2.220446049250313e-16,
+      "cand__random_forest/mixed/beta": 2.220446049250313e-16,
+      "cand__random_forest/mixed/isotonic": 2.5091040356528538e-14,
+      "cand__random_forest/mixed/logistic": 3.3306690738754696e-16,
+      "cand__random_forest/rfoof/beta": 2.220446049250313e-16,
+      "cand__random_forest/rfoof/isotonic": 4.135580766728708e-15,
+      "cand__random_forest/rfoof/logistic": 3.3306690738754696e-16,
+      "raw__expanded_logit": 0.0,
+      "raw__random_forest": 2.220446049250313e-16
+    }
+  },
+  "recorded_at_utc": "2026-12-01T04:44:44Z",
+  "result_file": "reports/final_evaluation.json",
+  "result_sha256": "4b3d173fe5043252a8b1dde88caeefa9b67a72f28832de6dccd2325b023f91c7",
+  "runtime_seconds": {
+    "analysis": 75.49455712502822,
+    "reconstruct_and_verify": 6.082369834184647,
+    "reveal_outcome_and_write_arrays": 0.038810084108263254,
+    "score_and_freeze_predictions": 0.9044401659630239,
+    "total": 82.74558150023222,
+    "verify_preconditions": 0.19886524975299835
+  },
+  "schema": "final_evaluation_receipt/1",
+  "sha256": "85bd03379169670d7ca7c61ed53580a0666356d8f0940c60c11f3ad8c2d46c01",
+  "stage": "evaluation_complete"
+}
