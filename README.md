@@ -1,6 +1,6 @@
 # Consumer Credit Risk Modeling
 
-Status: Phase 4 development-sample model comparison is complete and was approved subject to the closeout corrections recorded below. Phase 5 has not started. The dataset is the UCI Default of Credit Card Clients file (dataset 350, CC BY 4.0). The workbook is stored untracked under `data/raw/`. Probability models were fit and cross-validated on the 18,000 development accounts only. No calibrator has been fit, and no model has scored the calibration or holdout partitions. The numbers in `reports/exploratory_analysis.md` and `reports/model_development.md` describe the development partition only.
+Status: Phase 4 (development-sample model comparison) is approved. Phase 5 (probability calibration and validation-sample evaluation) is complete locally and awaiting human review. The dataset is the UCI Default of Credit Card Clients file (dataset 350, CC BY 4.0). The workbook is stored untracked under `data/raw/`. Probability models were fit and cross-validated on the 18,000 development accounts, candidate calibrators were fit on development out-of-fold predictions, and the 6,000 validation accounts were scored once under a protocol frozen before their outcomes were read. The final holdout has not been evaluated. `reports/exploratory_analysis.md` and `reports/model_development.md` describe the development partition. `reports/probability_calibration.md` describes the validation partition.
 
 The estimand is the probability of next-month default for an existing cardholder, using information available at the September 2005 cutoff. It is not a probability for a new applicant and it is not a claim about contemporary US lending.
 
@@ -14,7 +14,7 @@ The project does not implement a regulatory capital model, and it will not use e
 
 ## Planned methodology
 
-The steps below are the prospective methodology. The development-sample exploration in `reports/exploratory_analysis.md` and the development cross-validation in `reports/model_development.md` have been run. The calibrator and the decision rule have not. Where Phase 4 departed from the prospective design, the departure is listed under Phase 4 amendments below and in `docs/research_protocol.md` section 13. This section is left as the design that was written first.
+The steps below are the prospective methodology. The development-sample exploration in `reports/exploratory_analysis.md` and the development cross-validation in `reports/model_development.md` have been run. The calibrators were fit and evaluated in Phase 5, and the economic decision study has not been run. Where Phase 4 departed from the prospective design, the departure is listed under Phase 4 amendments below and in `docs/research_protocol.md` section 13. This section is left as the design that was written first.
 
 **Target and sample.** `Y` is `default payment next month` on the UCI workbook. The history columns run from April through September 2005, and the horizon is the following month. The rows are existing cardholders. The UCI page does not state a days-past-due cutoff inside that month, and this project does not invent one.
 
@@ -66,6 +66,9 @@ consumer-credit-risk/
 ├── reports/exploratory_analysis.md
 ├── reports/model_development.md  # Phase 4 development cross-validation
 ├── reports/model_comparison.json # machine-readable aggregates, no account rows
+├── reports/probability_calibration.md   # Phase 5 validation-sample calibration study
+├── reports/calibration_comparison.json  # Phase 5 aggregates, no account rows
+├── reports/calibration_protocol.json    # protocol frozen before validation outcomes were read
 ├── reports/figures/              # development-sample figures
 ├── src/credit_risk/
 │   ├── config.py                 # explicit seeds
@@ -84,16 +87,17 @@ consumer-credit-risk/
 │   ├── models/report.py          # report, figures, notebook; refresh from saved predictions
 │   ├── preprocessing/design.py   # fold-wise standardization and category coding
 │   ├── evaluation/metrics.py     # proper scores, ROC AUC, average precision
-│   ├── calibration/calibrators.py
+│   ├── calibration/              # calibrators, diagnostics, decisions, frozen study, runner, report
 │   └── economics/decisions.py    # cost threshold, not applied
 ├── tests/
 ├── notebooks/01_exploratory_analysis.ipynb
 ├── notebooks/02_model_development.ipynb
+├── notebooks/03_probability_calibration.ipynb
 ├── data/raw/                     # untracked UCI zip and workbook
 └── artifacts/                    # untracked partition membership and out-of-fold predictions
 ```
 
-`credit_risk.data`, `credit_risk.features`, `credit_risk.statistics`, `credit_risk.models`, `credit_risk.evaluation`, `credit_risk.calibration`, and `credit_risk.economics` expose an implementation status. Importing them does not produce a fitted object. `credit_risk.calibration` and `credit_risk.economics` are still `not_implemented`.
+`credit_risk.data`, `credit_risk.features`, `credit_risk.statistics`, `credit_risk.models`, `credit_risk.evaluation`, `credit_risk.calibration`, and `credit_risk.economics` expose an implementation status. Importing them does not produce a fitted object. `credit_risk.calibration` reports `validation_calibration` and `credit_risk.economics` is still `not_implemented`.
 
 ## Environment
 
@@ -131,6 +135,13 @@ python -m credit_risk.models.report --refresh-from-artifacts
 
 The full study, which refits everything, is `python -m credit_risk.models.report`.
 
+Regenerate the Phase 5 calibration study. It verifies the checkpoint and digests, checks the frozen protocol, refits the two frozen estimators on the development rows (about 5 seconds), and runs the paired bootstrap (about a minute). It does not repeat the nested cross-validation and it does not read the holdout:
+
+```bash
+python -m credit_risk.calibration.runner
+python -m credit_risk.calibration.runner --from-artifacts   # rebuild from the saved validation predictions
+```
+
 Estimators use at most two workers by default. `CREDIT_RISK_MAX_WORKERS` sets a different positive integer, and `credit_risk.resources.bounded_threads` caps the OpenMP and BLAS pools of the running process.
 
 Regenerate the lockfile only when a dependency changes:
@@ -145,9 +156,9 @@ python -m piptools compile --extra dev --generate-hashes --allow-unsafe --output
 
 - The UCI workbook and zip are on disk and gitignored. They are not part of a commit.
 - The partition file under `artifacts/` is gitignored. The report stores counts, not the index lists.
-- No calibrator, no validation score, and no holdout score. The account-level out-of-fold probabilities are under `artifacts/` and are gitignored.
+- No holdout score. The account-level out-of-fold probabilities, validation probabilities, outcomes, and isotonic knots are under `artifacts/` and are gitignored. The fitted estimators are not serialized.
 - No credentials. Do not force-add ignored data or secret files.
-- `notebooks/01_exploratory_analysis.ipynb` and `notebooks/02_model_development.ipynb` record the development-sample reports. The calculations live in `src/credit_risk`.
+- `notebooks/01_exploratory_analysis.ipynb`, `notebooks/02_model_development.ipynb`, and `notebooks/03_probability_calibration.ipynb` record the reports. The calculations live in `src/credit_risk`.
 - Original code is under the MIT license. The dataset remains under CC BY 4.0. Publication of the repository is a later phase.
 
 ## Review order
@@ -156,9 +167,10 @@ python -m piptools compile --extra dev --generate-hashes --allow-unsafe --output
 2. `src/credit_risk/splits.py` and `src/credit_risk/preprocessing/pipeline.py`.
 3. The module docstrings under `features`, `statistics`, `models`, `evaluation`, `calibration`, and `economics`.
 4. `src/credit_risk/models/study.py` and `src/credit_risk/models/cross_validation.py`.
-5. `tests/test_acceptance.py`, `tests/test_phase4.py`, and `tests/test_phase4_closeout.py`.
+5. `src/credit_risk/calibration/calibrators.py`, `study.py` and `reports/calibration_protocol.json`.
+6. `tests/test_acceptance.py`, `tests/test_phase4.py`, `tests/test_phase4_closeout.py`, and `tests/test_phase5.py`.
 
-Phase 5 does not start until the Phase 4 closeout is reviewed. The design and the checksums are in `docs/`.
+Phase 6 does not start until the Phase 5 closeout is reviewed. The design and the checksums are in `docs/`.
 
 ## Phase 4 results
 
@@ -198,6 +210,46 @@ These were made after the design in `docs/research_protocol.md` sections 1 to 12
 - Partition file SHA-256 `9bd583873450c49346625fccf6465b2d6b7dd842e36ae75c3a7ac7df16e789a8`. The membership was regenerated from the Phase 2 rule (`grouped_split` on the identifier column, seed 20261130, NumPy 2.5.5) and matches the stored file. The file was not rewritten.
 - The workbook loader reads the whole source workbook into memory and then keeps the development rows. Calibration and holdout rows are in memory briefly and are not returned, summarized, or analyzed. The partitions are separated after the read.
 - The saturated unpenalized logit has a rank-deficient design (rank 68 of 71 columns) and a singular matrix. Sparse repayment categories make quasi-separation plausible, but no diagnostic that establishes separation was run, so separation is not reported.
+
+
+## Phase 5 results
+
+These are empirical results on the 6,000 validation accounts (1,330 defaults, prevalence 22.17%). The two frozen estimators (a random forest with 200 trees, depth 12, minimum leaf 50 and `max_features` 0.5, and an L2 expanded logit with `C = 0.1`) were refit on the 18,000 development rows. Every calibrator was fit on development out-of-fold predictions only. The selection rule, the tolerance and the cost scenarios were frozen before validation outcomes were read (`reports/calibration_protocol.json`, SHA-256 `d79b79b10bee70f0bdfbfec2e18532bdf065c3ff5e7bb8f62f6d18139dbc2c5f`).
+
+| Candidate | Log loss | Brier | ROC AUC | Average precision | Intercept (offset) | Slope | ECE (10) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Random forest, raw (selected) | 0.4276 | 0.1346 | 0.7868 | 0.5466 | -0.007 | 1.040 | 0.0199 |
+| RF + logistic, mixed source | 0.4275 | 0.1346 | 0.7868 | 0.5466 | -0.008 | 1.014 | 0.0198 |
+| RF + beta, mixed source | 0.4273 | 0.1346 | 0.7868 | 0.5466 | -0.009 | 1.014 | 0.0185 |
+| RF + isotonic, mixed source | 0.4273 | 0.1346 | 0.7869 | 0.5356 | -0.010 | 0.994 | 0.0108 |
+| RF + logistic, RF-specific source | 0.4275 | 0.1346 | 0.7868 | 0.5466 | -0.007 | 1.008 | 0.0198 |
+| RF + beta, RF-specific source | 0.4275 | 0.1346 | 0.7868 | 0.5466 | -0.007 | 1.008 | 0.0198 |
+| RF + isotonic, RF-specific source | 0.4281 | 0.1349 | 0.7862 | 0.5354 | -0.009 | 0.989 | 0.0093 |
+| Expanded logit, raw | 0.4387 | 0.1368 | 0.7690 | 0.5354 | +0.003 | 1.017 | 0.0183 |
+| Logit + logistic | 0.4387 | 0.1368 | 0.7690 | 0.5354 | +0.003 | 1.011 | 0.0183 |
+| Logit + beta | 0.4383 | 0.1365 | 0.7690 | 0.5354 | +0.001 | 1.009 | 0.0137 |
+| Logit + isotonic (benchmark selection) | 0.4360 | 0.1366 | 0.7675 | 0.5280 | +0.001 | 0.994 | 0.0106 |
+
+- **Selection.** The criterion is validation log loss with a pre-specified tolerance of 0.0005 nats, preferring the simplest method inside it. All seven random forest candidates lie within 0.00076 nats of one another. The rule selects **no calibration** for the random forest. For the expanded logit benchmark it selects isotonic regression (log loss 0.4360 against 0.4387).
+- **Raw random forest calibration.** Mean prediction 0.2226 against prevalence 0.2217. Observed-to-expected 0.996 (interval 0.954 to 1.036). The fixed-offset intercept is -0.007 and the joint slope 1.040 (interval 0.975 to 1.108), which includes one. There is no evidence of systematic over- or underestimation or of mis-dispersion. The ten-bin ECE of 0.0199 sits above the 0.0118 that sampling noise alone produces for exactly calibrated predictions, and it depends on the binning.
+- **Family-matched versus mixed-family source.** No measurable difference. The random-forest-specific source is a post-Phase-4 amendment and is not a prospectively specified comparison.
+- **Discrimination.** The logistic and beta maps are strictly increasing and leave AUC unchanged. Isotonic regression collapses the probabilities to 62 to 73 distinct values and lowers average precision. For the logit it lowers AUC by 0.0015 (interval excludes zero).
+- **H3.** The selected random forest candidate is the raw probability, so the pre-specified comparison is not applicable and H3 is not supported. No calibrated random forest candidate lowers realized cost distinguishably in any of the four hypothetical cost scenarios (L:C of 1:1, 2:1, 5:1, 10:1). The costs are hypothetical decision costs, not LGD or EAD estimates.
+- Intervals are paired bootstrap percentile intervals conditional on the fixed predictions. The selected candidate's validation metrics are post-selection and are not an independent performance estimate. See `reports/probability_calibration.md`.
+
+## Phase 5 amendments to the prospective design
+
+- A second calibration source, the Phase 4 random forest out-of-fold predictions, was added after Phase 4 to reduce family mismatch with the final random forest. It is a post-Phase-4 methodological amendment and is not a prospectively specified comparison. Matching the family does not remove the difference between out-of-fold models trained on 14,400 rows and the refit trained on 18,000.
+- The isotonic output bound (`1e-3`), the logistic and beta bounds and the selection tolerance (0.0005 nats) are numerical conventions fixed before validation outcomes were read. They are not optimized.
+- Three descriptive additions were made after the validation run and do not enter selection: the simulated ECE of exactly calibrated predictions, the H3 comparison for the logit benchmark candidates, and a decomposition of the expected-versus-realized cost gap.
+- The H3 comparison across non-selected candidates is descriptive and uncorrected for multiplicity.
+
+## Phase 5 integrity record
+
+- Approved checkpoint `c2d4d7e`, workbook SHA-256 `30c6be3abd8dcfd3e6096c828bad8c2f011238620f5369220bd60cfc82700933`, partition SHA-256 `9bd583873450c49346625fccf6465b2d6b7dd842e36ae75c3a7ac7df16e789a8` and out-of-fold predictions SHA-256 `f56b8d99c714dbf637effac6727a36f580151c7c077be220fef4215fc638b106` were verified before the study ran. The partition file and the out-of-fold artifact were not modified.
+- The random forest refit reproduces the stored Phase 4 development refit exactly (apparent log loss difference 0.0). The fitted estimators are not persisted.
+- Holdout rows are dropped when the workbook is loaded and are never indexed by any analytical function. The workbook is read whole into memory before the rows are dropped, as in earlier phases.
+- Account-level validation probabilities, outcomes and isotonic knots are under the gitignored `artifacts/` directory.
 
 ## Execution environment note
 

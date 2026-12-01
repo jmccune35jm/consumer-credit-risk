@@ -1,6 +1,6 @@
 # Research protocol
 
-Status: sections 1 to 12 are the prospective design. They were written after the switch to UCI dataset 350 and before any model was fit, and they are kept as written. Structural checks of the workbook are recorded in `docs/data_dictionary.md`. Section 13 records the Phase 4 execution and the amendments made after the design. The statements in sections 1 to 12 are the design. They are not findings, and a later amendment does not rewrite them.
+Status: sections 1 to 12 are the prospective design. They were written after the switch to UCI dataset 350 and before any model was fit, and they are kept as written. Structural checks of the workbook are recorded in `docs/data_dictionary.md`. Section 13 records the Phase 4 execution and the amendments made after the design, and section 14 records the Phase 5 execution and its amendments. The statements in sections 1 to 12 are the design. They are not findings, and a later amendment does not rewrite them.
 
 ## 1. Research question and business objective
 
@@ -213,3 +213,50 @@ The nested nonlinear procedure is the primary candidate. The expanded L2 logit i
 - In the exploratory logit, the estimated conditional association of average utilization with the log odds of default is close to zero (odds ratio 0.9995, interval 0.9873 to 1.0119), and the interval includes 1. That describes that specification and sample.
 - The pooled intercept-only ROC AUC of 0.4999 differs slightly from 0.5 because each outer fold predicts its own training-fold prevalence. The constant score therefore differs between folds, and pooling orders accounts across folds by those small differences.
 - Under the command sandbox of the development environment, the nested-study pytest test first crashed with a segmentation fault. The same test and the full suite passed when run outside that sandbox. After the worker cap was added, the sandboxed run instead failed because joblib's loky backend could not count physical cores and its warning was raised as an error by pytest. With the core count taken from the worker limit (`LOKY_MAX_CPU_COUNT`, set for the process only when unset), the full suite passed both inside and outside the sandbox. These observations do not establish the root cause of the original segmentation fault. No operating-system setting was changed.
+
+
+## 14. Phase 5 execution record and amendments
+
+This section was added after Phase 5 ran. It is separate from the prospective design in sections 1 to 12 and from the Phase 4 record in section 13. Everything in it is either an observed fact about the executed work or a recorded departure from sections 1 to 12.
+
+### 14.1 What was executed
+
+The two frozen estimators were refit on the 18,000 development rows: the random forest (200 trees, maximum depth 12, minimum leaf 50, `max_features` 0.5, no class weighting) and the expanded L2 logit (`C = 0.1`, selected in all five Phase 4 outer folds and not reselected). Candidate calibrators (identity, logistic on clipped log odds, isotonic regression, and monotone beta calibration) were fit on development out-of-fold predictions only. They were applied to scores of the 6,000 validation accounts, and the validation sample selected among them by logarithmic loss. The holdout was not evaluated and no holdout probability or outcome was computed.
+
+The protocol (candidates, fitting methods, clipping conventions, selection criterion, tie-breaking rules, tolerance, bootstrap design and the four cost scenarios) was written to `reports/calibration_protocol.json` with its SHA-256 `d79b79b10bee70f0bdfbfec2e18532bdf065c3ff5e7bb8f62f6d18139dbc2c5f` before validation outcomes were read, and a later run refuses to proceed if the code no longer reproduces that digest.
+
+### 14.2 Selection outcome
+
+The selection tolerance of 0.0005 nats, fixed in advance, left all seven random forest candidates eligible, and the rule selected the identity (no calibration). For the expanded logit benchmark only isotonic regression was eligible. The selected random forest candidate's validation log loss is 0.4276, Brier 0.1346, AUC 0.7868. These are post-selection values and are not an independent estimate.
+
+### 14.3 H3
+
+H3 compares decisions from raw and calibrated probabilities under hypothetical costs. The selected random forest candidate is the raw probability, so the pre-specified comparison is not applicable in any of the four scenarios (L:C of 1:1, 2:1, 5:1 and 10:1), and H3 is not supported. In a descriptive comparison of the 24 other random forest scenario comparisons, none lowers realized cost by an amount the 95% paired bootstrap interval distinguishes from zero. H4 is untested.
+
+### 14.4 Amendments to the design
+
+1. **Second calibration source (post-Phase-4 methodological amendment).** Section 8 fits candidate calibrators on the out-of-fold predictions of the selected model. Phase 4 selected the nested nonlinear procedure, whose out-of-fold predictions mix random forest and boosting folds, while the refit is a random forest. The Phase 4 random forest out-of-fold predictions were therefore added as a second source. It is not a prospectively specified comparison. Matching the family does not eliminate other differences between out-of-fold predictions (models trained on 14,400 rows) and the full-development refit (18,000 rows).
+2. **Candidate maps.** Section 8 names "a logistic recalibration and a monotone recalibration". The monotone recalibration was implemented two ways, isotonic regression and monotone beta calibration (Kull et al., 2017), and the identity map was added as the no-calibration candidate. Which implementations to include was decided before validation outcomes were read, and the set was not changed afterward.
+3. **Numerical conventions** fixed before validation outcomes were read: input clip 1e-6 for the log-odds maps, output clips of 1e-15 (identity), 1e-6 (logistic, beta) and 1e-3 (isotonic), parameter bounds of 30 (with non-negative slope and beta parameters), and a selection tolerance of 0.0005 nats. The isotonic bound follows development evidence: pooling of the development out-of-fold predictions ends in blocks of 7 to 11 accounts at exactly 0 and 2 to 6 at exactly 1.
+4. **Descriptive additions after the validation run**, not used for selection: the simulated ECE of exactly calibrated predictions, the H3 comparison for the logit benchmark candidates, and a decomposition of the expected-versus-realized cost gap.
+
+Section 8 requires that calibrators are not refit on validation and that the holdout is scored by the same procedure. Both were respected: no calibrator was fit on validation outcomes, and the holdout was not scored.
+
+### 14.5 Limitations
+
+- Bootstrap intervals are conditional on the fixed predictions and calibrators, assume independent accounts, and do not carry the uncertainty of the development fits or of the refit. Their coverage is not known.
+- The selected candidate was chosen on the validation rows, so its validation metrics are optimistic. The tolerance is a convention, and the choice of no calibration reflects that the candidates are not distinguishable at this sample size.
+- ECE depends on binning and has a positive noise floor.
+- Cross-candidate H3 comparisons are descriptive and uncorrected for multiplicity. The costs are hypothetical decision costs, not estimates of loss given default or exposure at default.
+- The data have no timestamp. Nothing here is an out-of-time validation or a statement about a future population.
+
+### 14.6 Carried into Phase 6
+
+The frozen model is the random forest above with no calibration. The expanded L2 logit is the secondary benchmark, with isotonic calibration as the benchmark calibrator under the same rule. The holdout is to be scored once, by refitting on the development sample and applying the selected calibrator that was fit on development out-of-fold predictions, after Phase 6 freezes the decision threshold.
+
+### 14.7 Integrity record
+
+- Approved checkpoint `c2d4d7e`. Workbook SHA-256 `30c6be3abd8dcfd3e6096c828bad8c2f011238620f5369220bd60cfc82700933`. Partition file SHA-256 `9bd583873450c49346625fccf6465b2d6b7dd842e36ae75c3a7ac7df16e789a8`. Development out-of-fold predictions SHA-256 `f56b8d99c714dbf637effac6727a36f580151c7c077be220fef4215fc638b106`. All were verified before the study ran and none was modified.
+- The refit random forest reproduces the stored Phase 4 development refit exactly (apparent in-sample log loss difference 0.0).
+- The workbook is read whole into memory, as in earlier phases. Holdout rows are dropped before any frame is returned and are never indexed by an analytical function.
+- Account-level validation probabilities, outcomes and isotonic knots are under the gitignored `artifacts/` directory. No fitted estimator is serialized.

@@ -1,6 +1,6 @@
 # Roadmap
 
-Phase 1 was conditionally approved. Phase 2 was approved. Phase 3 was accepted and the development-sample probability models of Phase 4 followed. Phase 4 was approved subject to the closeout corrections recorded below, and the closeout is awaiting human review before Phase 5. No calibrator has been fit, and no model has scored the calibration or holdout partitions.
+Phase 1 was conditionally approved. Phase 2 was approved. Phase 3 was accepted and the development-sample probability models of Phase 4 followed. Phase 4 was approved at commit `c2d4d7e`. Phase 5 (calibration and validation-sample evaluation) is complete locally and awaiting human review. The validation partition was scored once under a frozen protocol. The final holdout has not been evaluated.
 
 Each phase below has an exit condition. An exit condition is a gate on the work, not a result that has already been produced.
 
@@ -107,24 +107,28 @@ Carried into Phase 5: the nested nonlinear procedure is the primary candidate, a
 
 ## Phase 5 — Model evaluation and calibration
 
-Status: not started.
+Status: probability calibration and validation-sample evaluation are complete locally and awaiting human review. The holdout has not been evaluated, as scheduled. The protocol was frozen (`reports/calibration_protocol.json`, SHA-256 `d79b79b10bee70f0bdfbfec2e18532bdf065c3ff5e7bb8f62f6d18139dbc2c5f`) before validation outcomes were read, and the executed results are in `reports/probability_calibration.md` and `reports/calibration_comparison.json`.
 
-Entry condition: Phase 4 exit criteria met, and the closeout reviewed. One model is frozen before the test partition is opened. The candidates are the nested nonlinear procedure (primary) and the expanded L2 logit (secondary benchmark), and the mismatch between fold-specific family selection and the development refit has to be handled when the calibrators are fit.
+Entry condition met: Phase 4 approved at `c2d4d7e`. The frozen model is the random forest with 200 trees, depth 12, minimum leaf 50 and `max_features` 0.5. The expanded L2 logit (`C = 0.1`) is the secondary benchmark.
 
-Report logarithmic loss, the Brier score, ROC AUC, and a calibration summary as separate numbers. Fit candidate calibrators on out-of-fold development predictions. Select the calibrator on the validation partition using scores from the model refit on the whole development sample. Apply that same score-generation procedure to the holdout once. Do not use that evaluation to change the model, the features, or the calibrator.
+Executed: identity, logistic, isotonic and monotone beta calibrators were fit on development out-of-fold predictions from a mixed-family source (nested nonlinear), a random-forest-specific source (a post-Phase-4 amendment), and the logit's own out-of-fold predictions. They were evaluated on the validation sample with logarithmic loss as the selection criterion and a tolerance of 0.0005 nats fixed in advance.
+
+Outcome: the frozen rule selects no calibration for the random forest, because every candidate lies within the tolerance. For the logit benchmark it selects isotonic regression, at a measurable cost in discrimination. H3 is not supported for the random forest under the four hypothetical cost scenarios. The selected candidate's validation metrics are post-selection and are not an independent estimate.
+
+Amendments and limitations: see `docs/research_protocol.md` section 14. The random-forest-specific source is a post-Phase-4 amendment. Intervals are conditional on fixed predictions. The cost scenarios are hypothetical decision costs, not LGD or EAD estimates.
 
 Exit criteria:
 
-- [ ] Proper scores and the rank statistic reported separately
-- [ ] Calibrator fit on out-of-fold development predictions, and selected on validation
-- [ ] Holdout evaluation uses the same refit and the same calibrator as the validation comparison
-- [ ] Holdout evaluation performed once and not used to select the model
+- [x] Proper scores and the rank statistic reported separately
+- [x] Calibrator candidates fit on out-of-fold development predictions, and selected on validation under a rule frozen in advance
+- [ ] Holdout evaluation uses the same refit and the same calibrator as the validation comparison (not started: the holdout is scored once, after Phase 6 freezes the threshold)
+- [ ] Holdout evaluation performed once and not used to select the model (not started)
 
 ## Phase 6 — Economic decision optimization
 
 Status: not started.
 
-Entry condition: Phase 5 exit criteria met.
+Entry condition: Phase 5 validation exit criteria met and reviewed. The selected calibrator is the identity map on the frozen random forest, with the expanded logit as the secondary benchmark.
 
 State the costs as assumptions. For constant `L > 0` and `C >= 0`, the accept rule is `p(x) <= C / (L + C)`, using the calibrated probability. Choose the reported threshold on the validation partition and freeze it before the holdout. Report how the decision changes with the cost ratio. This dataset has no loss given default and no exposure at default. Do not replace either with 1 except as a named hypothetical scenario. This phase does not produce a regulatory capital ratio.
 

@@ -1,0 +1,215 @@
+{
+  "frozen_at_utc": "2026-12-01T02:58:58Z",
+  "protocol": {
+    "approved_checkpoint": "c2d4d7e",
+    "bootstrap": {
+      "conditioning": "conditional on the fixed calibrators and fixed raw probabilities; it assumes independent accounts and does not carry the uncertainty of the development fits",
+      "interval": "percentile 95%",
+      "replicates": 1000,
+      "seed": 20261730,
+      "unit": "validation account, resampled with replacement, paired across candidates"
+    },
+    "calibration_methods": {
+      "beta": "logit g(s) = c + a ln s - b ln(1 - s); a, b in [0, bound]; bounded L-BFGS-B ML",
+      "input_clip": 1e-06,
+      "isotonic": "sklearn IsotonicRegression, increasing, y in [0, 1], out_of_bounds clip, linear interpolation between knots, tied inputs merged by weighted mean",
+      "logistic": "logit g(s) = alpha + beta logit(s); beta in [0, bound]; bounded L-BFGS-B ML",
+      "output_clip": {
+        "beta": 1e-06,
+        "identity": 1e-15,
+        "isotonic": 0.001,
+        "logistic": 1e-06
+      },
+      "parameter_bound": 30.0
+    },
+    "calibration_sources": {
+      "logit_oof": "Phase 4 expanded logit out-of-fold probabilities",
+      "mixed_nested": "Phase 4 nested nonlinear out-of-fold probabilities (prospective design)",
+      "rf_specific": "Phase 4 random forest out-of-fold probabilities. A post-Phase-4 methodological amendment intended to reduce family mismatch. It is not a prospectively specified comparison."
+    },
+    "candidates": [
+      {
+        "calibration_source": "none",
+        "id": "random_forest/identity",
+        "method": "identity",
+        "model": "random_forest",
+        "oof_key": null
+      },
+      {
+        "calibration_source": "mixed_nested",
+        "id": "random_forest/mixed/logistic",
+        "method": "logistic",
+        "model": "random_forest",
+        "oof_key": "nested_nonlinear"
+      },
+      {
+        "calibration_source": "mixed_nested",
+        "id": "random_forest/mixed/beta",
+        "method": "beta",
+        "model": "random_forest",
+        "oof_key": "nested_nonlinear"
+      },
+      {
+        "calibration_source": "mixed_nested",
+        "id": "random_forest/mixed/isotonic",
+        "method": "isotonic",
+        "model": "random_forest",
+        "oof_key": "nested_nonlinear"
+      },
+      {
+        "calibration_source": "rf_specific",
+        "id": "random_forest/rfoof/logistic",
+        "method": "logistic",
+        "model": "random_forest",
+        "oof_key": "random_forest"
+      },
+      {
+        "calibration_source": "rf_specific",
+        "id": "random_forest/rfoof/beta",
+        "method": "beta",
+        "model": "random_forest",
+        "oof_key": "random_forest"
+      },
+      {
+        "calibration_source": "rf_specific",
+        "id": "random_forest/rfoof/isotonic",
+        "method": "isotonic",
+        "model": "random_forest",
+        "oof_key": "random_forest"
+      },
+      {
+        "calibration_source": "none",
+        "id": "expanded_logit/identity",
+        "method": "identity",
+        "model": "expanded_logit",
+        "oof_key": null
+      },
+      {
+        "calibration_source": "logit_oof",
+        "id": "expanded_logit/oof/logistic",
+        "method": "logistic",
+        "model": "expanded_logit",
+        "oof_key": "expanded_logit"
+      },
+      {
+        "calibration_source": "logit_oof",
+        "id": "expanded_logit/oof/beta",
+        "method": "beta",
+        "model": "expanded_logit",
+        "oof_key": "expanded_logit"
+      },
+      {
+        "calibration_source": "logit_oof",
+        "id": "expanded_logit/oof/isotonic",
+        "method": "isotonic",
+        "model": "expanded_logit",
+        "oof_key": "expanded_logit"
+      }
+    ],
+    "data_use": {
+      "evaluate_and_select": "validation outcomes, after the calibrators are fit",
+      "fit_calibrators": "development outcomes through saved out-of-fold predictions only",
+      "holdout": "dropped at load time; no holdout outcome or probability is computed"
+    },
+    "frozen_models": {
+      "expanded_logit": {
+        "C": 0.1,
+        "class_weight": null,
+        "configuration_source": "C = 0.1 was selected in all five Phase 4 outer folds; it was not re-selected on the full development sample",
+        "design": "expanded_raw",
+        "fit_on": "all 18,000 development rows",
+        "penalty": "l2",
+        "random_state": 20261630
+      },
+      "random_forest": {
+        "bootstrap": true,
+        "class_weight": null,
+        "design": "expanded_raw",
+        "fit_on": "all 18,000 development rows",
+        "max_depth": 12,
+        "max_features": 0.5,
+        "min_samples_leaf": 50,
+        "n_estimators": 200,
+        "random_state": 20261630
+      }
+    },
+    "h3": {
+      "comparison": "selected random forest candidate versus raw random forest probabilities",
+      "cost_scale": "C = 1 hypothetical cost unit; L and C are not LGD or EAD estimates",
+      "decision_rule": "accept when p <= C / (L + C)",
+      "descriptive_also": "every other candidate against raw, for information only",
+      "overall": "reported as the count of scenarios in each category. No pooled claim and no scenario is chosen after the results.",
+      "per_scenario_conclusion": "improves if the 95% paired-bootstrap interval of mean realized cost per account (calibrated minus raw) lies below zero; worsens if it lies above zero; otherwise no distinguishable difference",
+      "reported": [
+        "realized cost per account",
+        "expected cost under the probabilities that made the decision",
+        "acceptance rate",
+        "default rate among accepted",
+        "false acceptances",
+        "false rejections"
+      ],
+      "scenarios": [
+        {
+          "accept_threshold": 0.5,
+          "cost_if_rejected": 1.0,
+          "label": "1:1",
+          "loss_if_default": 1.0
+        },
+        {
+          "accept_threshold": 0.3333333333333333,
+          "cost_if_rejected": 1.0,
+          "label": "2:1",
+          "loss_if_default": 2.0
+        },
+        {
+          "accept_threshold": 0.16666666666666666,
+          "cost_if_rejected": 1.0,
+          "label": "5:1",
+          "loss_if_default": 5.0
+        },
+        {
+          "accept_threshold": 0.09090909090909091,
+          "cost_if_rejected": 1.0,
+          "label": "10:1",
+          "loss_if_default": 10.0
+        }
+      ]
+    },
+    "inputs": {
+      "development_oof_sha256": "f56b8d99c714dbf637effac6727a36f580151c7c077be220fef4215fc638b106",
+      "partition_sha256": "9bd583873450c49346625fccf6465b2d6b7dd842e36ae75c3a7ac7df16e789a8",
+      "workbook_sha256": "30c6be3abd8dcfd3e6096c828bad8c2f011238620f5369220bd60cfc82700933"
+    },
+    "metrics": {
+      "average_precision": "step-wise sum of (R_k - R_{k-1}) P_k over distinct score thresholds, as in scikit-learn; tied scores enter together",
+      "calibration_intercept": "fixed offset (slope 1) and joint (intercept, slope) both reported",
+      "ece": {
+        "primary": "10 equal-frequency bins with duplicate edges merged",
+        "sensitivity": [
+          "5 quantile",
+          "20 quantile",
+          "10 width"
+        ]
+      },
+      "log_loss_clip": 1e-15,
+      "reliability": "10 equal-frequency bins, Wilson 95% intervals"
+    },
+    "selection": {
+      "complexity_order": [
+        "identity",
+        "logistic",
+        "beta",
+        "isotonic"
+      ],
+      "post_selection_caveat": "The selected candidate's validation performance is optimistic and is not an independent estimate.",
+      "primary_criterion": "validation logarithmic loss (lower is better)",
+      "rule": "Take the candidates whose validation log loss is within the tolerance of the best. Among them choose the simplest method in the order identity, logistic, beta, isotonic. Within one method prefer the prospectively specified mixed-family source over the random-forest-specific amendment. A remaining tie goes to the lower validation log loss.",
+      "scope": "Random forest candidates choose the calibrator for Phase 6. Expanded logit candidates choose a benchmark calibrator by the same rule. The estimator choice is not reopened.",
+      "secondary_evidence": "Brier score, calibration intercept and slope, ECE, reliability",
+      "tolerance_nats": 0.0005
+    },
+    "version": 1
+  },
+  "sha256": "d79b79b10bee70f0bdfbfec2e18532bdf065c3ff5e7bb8f62f6d18139dbc2c5f",
+  "validation_outcomes_read_before_freeze": false
+}
