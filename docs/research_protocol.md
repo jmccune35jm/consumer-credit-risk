@@ -431,7 +431,7 @@ The review must be repeated on the exact commits that will be pushed, and the hi
 
 ### 18.5 Hosted continuous integration readiness
 
-The workflow (`.github/workflows/ci.yml`) targets `ubuntu-latest` with CPython 3.12.6. It installs `requirements.lock` with `--require-hashes`, runs `pip check`, Ruff check, Ruff format check and pytest, uses no credentials or external services, bounds workers and threads to two, pins both actions to commits, and writes the skip reasons of the artifact-dependent tests to the job summary. It does not download data, score the holdout or rerun any experiment, and a test forbids those commands. A download of every locked package for Linux x86-64 and CPython 3.12 with hash checking succeeded from a macOS machine, which shows that hash-matched Linux wheels exist for all 34 locked packages and that no source build is needed. It does not show that the code runs on Linux, and the workflow has not yet executed. Whether it passes is not claimed until it has run on GitHub. The numerical results were produced on macOS.
+The workflow (`.github/workflows/ci.yml`) targeted `ubuntu-latest` with CPython 3.12.6 when this section was written (section 20 records the failure of that choice and the pinned runner that replaced it). It installs `requirements.lock` with `--require-hashes`, runs `pip check`, Ruff check, Ruff format check and pytest, uses no credentials or external services, bounds workers and threads to two, pins both actions to commits, and writes the skip reasons of the artifact-dependent tests to the job summary. It does not download data, score the holdout or rerun any experiment, and a test forbids those commands. A download of every locked package for Linux x86-64 and CPython 3.12 with hash checking succeeded from a macOS machine, which shows that hash-matched Linux wheels exist for all 34 locked packages and that no source build is needed. It does not show that the code runs on Linux, and the workflow has not yet executed. Whether it passes is not claimed until it has run on GitHub. The numerical results were produced on macOS.
 
 ### 18.6 Recommended publication metadata
 
@@ -459,3 +459,18 @@ Phase 8B.1 prepared the release. It changed no model, methodology, threshold, ca
 ### 19.3 Documentation
 
 The README names the planned release version without a hosted-CI badge or any claim that hosted CI has run, and `docs/release_notes_v1.0.0.md` holds the release notes with the unchanged interpretation limits and the verification status, including the checks that were not performed.
+
+## 20. Phase 8B.2 hosted CI record
+
+### 20.1 First hosted run
+
+The repository was uploaded to a private GitHub repository at commit `8cc2247` (main only, no tags). The first hosted workflow run failed during the CPython setup step with: "The version '3.12.6' with architecture 'x64' was not found for Ubuntu 26.04." The repository checkout step had succeeded. Dependency installation, `pip check`, Ruff and pytest were never executed, so this run says nothing about the code, the lockfile or the tests on Linux.
+
+### 20.2 Cause and correction
+
+`runs-on: ubuntu-latest` had moved to Ubuntu 26.04. The official `actions/python-versions` manifest has a prebuilt CPython 3.12.6 for Ubuntu 24.04 x64 (release `3.12.6-10765725458`) and offers only later 3.12 patch releases for 26.04. The workflow now sets `runs-on: ubuntu-24.04`. Python 3.12.6, the hash-pinned dependencies, the action commit pins, the test commands, the worker and thread limits and the artifact-dependent skip behavior are unchanged, and `tests/test_acceptance.py` now requires the pinned runner and forbids `ubuntu-latest`. A pinned image will eventually be retired by GitHub, and the workflow will then need a new pinned image or an explicit decision about the Python and dependency versions.
+
+### 20.3 Scope
+
+The correction changed the workflow, one test, and documentation. It changed no research record, empirical result, model, dependency or lockfile entry. Whether the corrected workflow passes is not claimed until it has run on GitHub.
+

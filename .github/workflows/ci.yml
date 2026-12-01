@@ -21,7 +21,9 @@ env:
 jobs:
   lint-and-test:
     name: ruff and pytest
-    runs-on: ubuntu-latest
+    # Pinned image, not the moving "latest" alias. The alias moved to Ubuntu 26.04, for which
+    # actions/python-versions has no CPython 3.12.6 build. The manifest has 3.12.6 for 24.04 x64.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - name: Check out the repository

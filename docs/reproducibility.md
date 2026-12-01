@@ -12,7 +12,7 @@ This page gives the commands that recreate the environment, acquire the data and
 | Empirical artifact integrity | Verified: every stored result, digest and the evaluation receipt were checked against the stored artifacts. |
 | Report regeneration from stored artifacts | Verified: every report, figure and notebook regenerates from the stored artifacts, with only timing and git-head metadata differing. |
 | Full clean-environment empirical rerun (nested cross-validation and every later stage from raw data) | Not performed. A human accepted this scope for the portfolio release (`docs/roadmap.md`, Phase 7). |
-| Hosted continuous integration on Linux | Not yet executed. The workflow and lockfile are prepared for Ubuntu with CPython 3.12.6, and hash-matched Linux wheels exist for every locked package. No result is claimed until the workflow has run. |
+| Hosted continuous integration on Linux | Not yet passed. The first run failed before any code ran, and the corrected run has not been confirmed. The workflow and lockfile are prepared for Ubuntu 24.04 with CPython 3.12.6 (the first hosted run failed at Python setup on `ubuntu-latest`, which had moved to Ubuntu 26.04, and the runner is now pinned; see `docs/research_protocol.md` section 20), and hash-matched Linux wheels exist for every locked package. No result is claimed until the workflow has run. |
 
 The empirical results were produced in one environment (macOS, CPython 3.12.6, the versions in `requirements.lock`). Reproducing a partition permutation requires the NumPy version in the lockfile.
 

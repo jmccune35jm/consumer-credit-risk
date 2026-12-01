@@ -252,10 +252,13 @@ def test_ci_installs_the_lockfile_and_runs_ruff_and_pytest(project_root: Path) -
         "python -m ruff format --check src tests",
         "python -m pytest",
         "contents: read",
+        # A pinned image: CPython 3.12.6 is built for Ubuntu 24.04, not for every runner image.
+        "runs-on: ubuntu-24.04",
     )
     for snippet in required:
         assert snippet in workflow
     assert "pull_request_target" not in workflow
+    assert "ubuntu-latest" not in workflow  # it moved to 26.04, which has no CPython 3.12.6
     # No private credentials, no data download, no holdout scoring, no expensive experiment.
     for forbidden in (
         "secrets.",
@@ -269,7 +272,7 @@ def test_ci_installs_the_lockfile_and_runs_ruff_and_pytest(project_root: Path) -
 
 
 def test_lockfile_contains_ubuntu_wheels_for_the_ci_interpreter(project_root: Path) -> None:
-    """The CI job runs on ubuntu-latest with CPython 3.12.
+    """The CI job runs on ubuntu-24.04 with CPython 3.12.6.
 
     These digests were matched to the PyPI files
     ``numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl``,
