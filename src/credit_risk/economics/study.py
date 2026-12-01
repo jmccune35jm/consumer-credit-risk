@@ -819,6 +819,8 @@ def capacity_block(
                 "n_forced_above_threshold": policy["n_forced_above_threshold"],
                 "marginal_probability": marginal,
                 "shadow_price": policy["shadow_price"],
+                "expansion_value": policy["expansion_value"],
+                "next_eligible_probability": policy["next_eligible_probability"],
                 "implied_cost_ratio_of_marginal_account": (
                     (1.0 - marginal) / marginal if marginal not in (None, 0.0) else None
                 ),
@@ -1036,8 +1038,15 @@ def fairness_block(
     inputs: dict[str, object],
     store: dict[tuple[str, float], dict[str, object]],
     ratios: Sequence[float] = FAIRNESS_RATIOS,
+    reference_labels: dict[str, str] | None = None,
 ) -> dict[str, object]:
-    """Descriptive group audit of the primary model under the economic rule."""
+    """Descriptive group audit of the primary model under the economic rule.
+
+    By default the reference group of an attribute is its largest documented group in the
+    evaluated sample. ``reference_labels`` fixes the reference groups from outside, which is how
+    the final holdout audit applies the frozen rule (largest documented group by *validation*
+    count) without using any holdout count or outcome to choose it.
+    """
     y = inputs["y"]
     p = inputs["p"][PRIMARY]
     masks = _scenario_masks(store, ratios)
@@ -1077,7 +1086,13 @@ def fairness_block(
                 }
             records.append(record)
         eligible = [r for r in records if r["documented"] and r["status"] != "suppressed"]
-        reference = max(eligible, key=lambda r: int(r["n"]))
+        if reference_labels is None:
+            reference = max(eligible, key=lambda r: int(r["n"]))
+        else:
+            matches = [r for r in eligible if r["label"] == reference_labels[attribute]]
+            if len(matches) != 1:
+                raise ValueError(f"the fixed reference group of {attribute} is not reportable")
+            reference = matches[0]
         for record in records:
             if record["status"] == "suppressed" or record is reference:
                 continue

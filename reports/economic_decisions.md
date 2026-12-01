@@ -97,10 +97,22 @@ decision is \(|\delta(p)|=(L+C)\,|p-t|\). The total excess cost is therefore
 \text{regret}=(L+C)\;E\!\left[\,|p-t|\;\mathbf 1\{\hat p\le t<p\ \text{or}\ p\le t<\hat p\}\right].
 \]
 
-Only accounts near the threshold contribute, and each contributes in proportion to its distance
-from the threshold. A calibration error that is large in a region far from \(t\) costs nothing,
-and a small error at \(t\) costs little. This is why global calibration is not enough, and why
-the report examines calibration in the accepted set, near the threshold and in the tails.
+Two effects pull in opposite directions, and neither one alone locates the cost of error.
+
+- **Susceptibility.** An account is misclassified only if the error is large enough to carry
+  \(\hat p\) across \(t\). Accounts near \(t\) are therefore the most susceptible to small probability
+  perturbations: a small error flips them, while an account far from \(t\) is unaffected unless the error
+  is large.
+- **Severity.** Each wrong decision costs \((L+C)\,|p-t|\), so an incorrect decision far from \(t\) has a
+  larger excess expected cost than one near \(t\). A flip of an account that sits exactly at \(t\) costs
+  nothing.
+
+Which accounts dominate the total depends on the distribution of the errors \(\hat p-p\) and on the density of
+\(p\) around \(t\). If the errors are small, only near-threshold accounts can flip and each flip is cheap. If
+the errors are large or biased in some region (a tail, a subgroup), accounts farther from \(t\) flip and cost
+more each. A calibration error that does not move any account across \(t\) costs nothing. This is why global
+calibration is not enough, and why the report examines calibration in the accepted set, near the threshold and in
+the tails.
 
 A shift of the log odds by \(\Delta\) is exactly equivalent to rescaling the cost ratio. Accept
 if \(\operatorname{odds}(p)\,e^{\Delta}\le C/L\), which is the same as
@@ -235,11 +247,21 @@ probability lies between \(t\) and \(1/2\). The difference is empty if and only 
 is \(L=C\). For \(L>C\) every changed account is accepted by the conventional rule and rejected by
 the economic rule. For \(L<C\) the direction reverses.
 
-A move of one account from accept to reject changes realized cost by \(C\,(1-y)-L\,y\), which
-lowers cost exactly when the account defaults. Over a set of moved accounts the move lowers
-realized cost if and only if the observed default rate among them exceeds the break-even rate
-\(t=C/(L+C)\). This gives a direct empirical check of whether the realized saving is plausible
-given the observed outcomes of the accounts that change.
+The direction of the realized saving depends on the direction of the move, and it reverses when
+\(L<C\). Let the changed set contain \(m\) accounts of which \(d\) default, so the observed default rate
+is \(d/m\).
+
+- **\(L>C\) (\(t<\tfrac12\)): accept to reject.** One account changes cost by \(C\,(1-y)-L\,y\), which is a
+  saving exactly when the account defaults. Over the set the change is \(C(m-d)-Ld\), a saving if and only if
+  \(d/m>t\).
+- **\(L<C\) (\(t>\tfrac12\)): reject to accept.** One account changes cost by \(L\,y-C\,(1-y)\), which is a
+  saving exactly when the account does not default. Over the set the change is \(Ld-C(m-d)\), a saving if and
+  only if \(d/m<t\).
+- **\(L=C\):** the set is empty.
+
+The break-even rate is \(t=C/(L+C)\) in both cases. Comparing the observed default rate among the changed
+accounts with \(t\) is a direct empirical check of whether the realized saving is plausible given the
+outcomes of the accounts that change, and the comparison points the other way at \(L<C\).
 
 
 **Empirical symmetric difference and cost differences** (economic minus conventional, negative means the economic rule is cheaper per account).
@@ -393,10 +415,27 @@ costs, one unit of capacity per account, and probabilities taken as given. If an
 example, balances differ so accounts use different capacity, or defaults are correlated), the
 optimal ranking would be different, for instance by \(\delta_i\) per unit of capacity used.
 
-When the capacity binds (\(K<m\)), the Lagrangian view is a stricter cutoff,
-\(t-\mu/(L+C)\) with shadow price \(\mu=C-p_{(K)}(L+C)\geq 0\), the saving from one more unit of
-capacity. The marginal accepted account has probability \(p_{(K)}\), and the cost ratio at which
-it would be indifferent is \((1-p_{(K)})/p_{(K)}\).
+**Shadow price of the continuous relaxation.** Relax \(a_i\in\{0,1\}\) to \(0\le a_i\le1\) and let
+\(\delta_{(1)}\le\delta_{(2)}\le\cdots\) be the sorted incremental costs. The optimal value is
+\(V(K)=\sum_{j\le\min(K,m)}\delta_{(j)}\), a convex piecewise-linear function of \(K\) whose slope changes at
+each integer. The dual price of the capacity constraint is nonnegative. It is zero when the constraint is slack
+(\(K>m\)), and at an integer \(K\le m\) it is an interval,
+
+\[
+\mu\in\big[\max(0,\,-\delta_{(K+1)}),\;-\delta_{(K)}\big],\qquad -\delta_{(K)}=C-p_{(K)}(L+C),
+\]
+
+where every \(\mu\) in the interval gives the same accepted set, through the stricter cutoff
+\(p\le t-\mu/(L+C)\). The table reports the upper endpoint \(-\delta_{(K)}\) as the "shadow price". That is the
+cost saved by the marginal *accepted* account, and equivalently what is lost if the capacity shrinks by one. It
+is **not** the discrete value of *expanding* capacity.
+
+**Discrete marginal value of capacity.** Adding one unit of capacity admits the next eligible account, with
+probability \(p_{(K+1)}\), and changes the expected cost by \(\delta_{(K+1)}\). The value of the expansion is
+\(\max(0,-\delta_{(K+1)})=\max(0,\,C-p_{(K+1)}(L+C))\), which depends on the next account, is at most the
+shadow price above, and is zero once no further account has \(p\le t\). The two quantities coincide only when
+\(p_{(K+1)}=p_{(K)}\). The marginal accepted account has probability \(p_{(K)}\), and the cost ratio at which it
+would be indifferent is \((1-p_{(K)})/p_{(K)}\).
 
 A **mandatory quota** (exactly \(K\) accounts accepted) is a different problem. If \(K>m\), the
 quota forces accounts with \(\delta_i>0\) into the accepted set and expected cost rises. Both are
@@ -414,38 +453,38 @@ group (the tie-neutral expected cost).
 
 The capacity binds in 17 of 30 ratio-capacity pairs. When it does not bind, the constrained and unconstrained policies are identical and the cost difference is zero. The cost increase from a binding maximum is the price of the capacity limit. Expected cost can only rise under a binding maximum, but realized cost can fall in this sample: it does so at 2:1 at 75%, where the accounts the constraint removes had a higher observed default rate than their break-even rate. Capacity is a fraction of the validation accounts, \(K=\lfloor f\,n\rfloor\).
 
-| L:C | Capacity | Limit | Economic set | Accepted | Binds | Marginal probability | Shadow price | Marginal implied L:C | Realized cost [95% CI] | Realized - unconstrained | Expected cost |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0.5:1 | 25% | 1,500 | 5,597 | 1,500 | yes | 0.0968 | 0.8548 | 9.33 | 0.5498 [0.5370, 0.5628] | +0.4441 | 0.5515 |
-| 0.5:1 | 50% | 3,000 | 5,597 | 3,000 | yes | 0.1544 | 0.7683 | 5.47 | 0.3463 [0.3347, 0.3582] | +0.2406 | 0.3484 |
-| 0.5:1 | 75% | 4,500 | 5,597 | 4,500 | yes | 0.2634 | 0.6048 | 2.80 | 0.1628 [0.1542, 0.1719] | +0.0571 | 0.1728 |
-| 1:1 | 25% | 1,500 | 5,331 | 1,500 | yes | 0.0968 | 0.8064 | 9.33 | 0.5570 [0.5445, 0.5698] | +0.3728 | 0.5595 |
-| 1:1 | 50% | 3,000 | 5,331 | 3,000 | yes | 0.1544 | 0.6911 | 5.47 | 0.3690 [0.3565, 0.3817] | +0.1848 | 0.3721 |
-| 1:1 | 75% | 4,500 | 5,331 | 4,500 | yes | 0.2634 | 0.4731 | 2.80 | 0.2077 [0.1972, 0.2185] | +0.0235 | 0.2212 |
-| 1.5:1 | 25% | 1,500 | 5,031 | 1,500 | yes | 0.0968 | 0.7580 | 9.33 | 0.5642 [0.5510, 0.5772] | +0.3152 | 0.5675 |
-| 1.5:1 | 50% | 3,000 | 5,031 | 3,000 | yes | 0.1544 | 0.6139 | 5.47 | 0.3917 [0.3782, 0.4053] | +0.1427 | 0.3958 |
-| 1.5:1 | 75% | 4,500 | 5,031 | 4,500 | yes | 0.2634 | 0.3414 | 2.80 | 0.2525 [0.2401, 0.2665] | +0.0035 | 0.2697 |
-| 2:1 | 25% | 1,500 | 4,850 | 1,500 | yes | 0.0968 | 0.7096 | 9.33 | 0.5713 [0.5578, 0.5847] | +0.2688 | 0.5755 |
-| 2:1 | 50% | 3,000 | 4,850 | 3,000 | yes | 0.1544 | 0.5367 | 5.47 | 0.4143 [0.3993, 0.4295] | +0.1118 | 0.4194 |
-| 2:1 | 75% | 4,500 | 4,850 | 4,500 | yes | 0.2634 | 0.2097 | 2.80 | 0.2973 [0.2813, 0.3143] | -0.0052 | 0.3182 |
-| 3:1 | 25% | 1,500 | 4,414 | 1,500 | yes | 0.0968 | 0.6128 | 9.33 | 0.5857 [0.5715, 0.6008] | +0.1990 | 0.5916 |
-| 3:1 | 50% | 3,000 | 4,414 | 3,000 | yes | 0.1544 | 0.3822 | 5.47 | 0.4597 [0.4415, 0.4783] | +0.0730 | 0.4668 |
-| 3:1 | 75% | 4,500 | 4,414 | 4,414 | no | 0.2500 | 0.0000 | 3.00 | 0.3867 [0.3647, 0.4108] | +0.0000 | 0.4147 |
-| 5:1 | 25% | 1,500 | 3,259 | 1,500 | yes | 0.0968 | 0.4192 | 9.33 | 0.6143 [0.5968, 0.6335] | +0.0722 | 0.6237 |
-| 5:1 | 50% | 3,000 | 3,259 | 3,000 | yes | 0.1544 | 0.0733 | 5.47 | 0.5503 [0.5232, 0.5777] | +0.0082 | 0.5615 |
-| 5:1 | 75% | 4,500 | 3,259 | 3,259 | no | 0.1666 | 0.0000 | 5.00 | 0.5422 [0.5140, 0.5710] | +0.0000 | 0.5599 |
-| 7.5:1 | 25% | 1,500 | 2,067 | 1,500 | yes | 0.0968 | 0.1773 | 9.33 | 0.6502 [0.6269, 0.6759] | +0.0095 | 0.6639 |
-| 7.5:1 | 50% | 3,000 | 2,067 | 2,067 | no | 0.1176 | 0.0000 | 7.50 | 0.6407 [0.6132, 0.6717] | +0.0000 | 0.6554 |
-| 7.5:1 | 75% | 4,500 | 2,067 | 2,067 | no | 0.1176 | 0.0000 | 7.50 | 0.6407 [0.6132, 0.6717] | +0.0000 | 0.6554 |
-| 10:1 | 25% | 1,500 | 1,359 | 1,359 | no | 0.0909 | 0.0000 | 10.00 | 0.6783 [0.6515, 0.7078] | +0.0000 | 0.7033 |
-| 10:1 | 50% | 3,000 | 1,359 | 1,359 | no | 0.0909 | 0.0000 | 10.00 | 0.6783 [0.6515, 0.7078] | +0.0000 | 0.7033 |
-| 10:1 | 75% | 4,500 | 1,359 | 1,359 | no | 0.0909 | 0.0000 | 10.00 | 0.6783 [0.6515, 0.7078] | +0.0000 | 0.7033 |
-| 15:1 | 25% | 1,500 | 687 | 687 | no | 0.0625 | 0.0000 | 15.01 | 0.7412 [0.7158, 0.7703] | +0.0000 | 0.7471 |
-| 15:1 | 50% | 3,000 | 687 | 687 | no | 0.0625 | 0.0000 | 15.01 | 0.7412 [0.7158, 0.7703] | +0.0000 | 0.7471 |
-| 15:1 | 75% | 4,500 | 687 | 687 | no | 0.0625 | 0.0000 | 15.01 | 0.7412 [0.7158, 0.7703] | +0.0000 | 0.7471 |
-| 20:1 | 25% | 1,500 | 339 | 339 | no | 0.0476 | 0.0000 | 20.01 | 0.7533 [0.7330, 0.7772] | +0.0000 | 0.7639 |
-| 20:1 | 50% | 3,000 | 339 | 339 | no | 0.0476 | 0.0000 | 20.01 | 0.7533 [0.7330, 0.7772] | +0.0000 | 0.7639 |
-| 20:1 | 75% | 4,500 | 339 | 339 | no | 0.0476 | 0.0000 | 20.01 | 0.7533 [0.7330, 0.7772] | +0.0000 | 0.7639 |
+| L:C | Capacity | Limit | Economic set | Accepted | Binds | Marginal probability | Shadow price (upper dual endpoint) | Value of one more unit of capacity | Marginal implied L:C | Realized cost [95% CI] | Realized - unconstrained | Expected cost |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.5:1 | 25% | 1,500 | 5,597 | 1,500 | yes | 0.0968 | 0.8548 | 0.8548 | 9.33 | 0.5498 [0.5370, 0.5628] | +0.4441 | 0.5515 |
+| 0.5:1 | 50% | 3,000 | 5,597 | 3,000 | yes | 0.1544 | 0.7683 | 0.7683 | 5.47 | 0.3463 [0.3347, 0.3582] | +0.2406 | 0.3484 |
+| 0.5:1 | 75% | 4,500 | 5,597 | 4,500 | yes | 0.2634 | 0.6048 | 0.6047 | 2.80 | 0.1628 [0.1542, 0.1719] | +0.0571 | 0.1728 |
+| 1:1 | 25% | 1,500 | 5,331 | 1,500 | yes | 0.0968 | 0.8064 | 0.8064 | 9.33 | 0.5570 [0.5445, 0.5698] | +0.3728 | 0.5595 |
+| 1:1 | 50% | 3,000 | 5,331 | 3,000 | yes | 0.1544 | 0.6911 | 0.6911 | 5.47 | 0.3690 [0.3565, 0.3817] | +0.1848 | 0.3721 |
+| 1:1 | 75% | 4,500 | 5,331 | 4,500 | yes | 0.2634 | 0.4731 | 0.4729 | 2.80 | 0.2077 [0.1972, 0.2185] | +0.0235 | 0.2212 |
+| 1.5:1 | 25% | 1,500 | 5,031 | 1,500 | yes | 0.0968 | 0.7580 | 0.7580 | 9.33 | 0.5642 [0.5510, 0.5772] | +0.3152 | 0.5675 |
+| 1.5:1 | 50% | 3,000 | 5,031 | 3,000 | yes | 0.1544 | 0.6139 | 0.6139 | 5.47 | 0.3917 [0.3782, 0.4053] | +0.1427 | 0.3958 |
+| 1.5:1 | 75% | 4,500 | 5,031 | 4,500 | yes | 0.2634 | 0.3414 | 0.3411 | 2.80 | 0.2525 [0.2401, 0.2665] | +0.0035 | 0.2697 |
+| 2:1 | 25% | 1,500 | 4,850 | 1,500 | yes | 0.0968 | 0.7096 | 0.7096 | 9.33 | 0.5713 [0.5578, 0.5847] | +0.2688 | 0.5755 |
+| 2:1 | 50% | 3,000 | 4,850 | 3,000 | yes | 0.1544 | 0.5367 | 0.5366 | 5.47 | 0.4143 [0.3993, 0.4295] | +0.1118 | 0.4194 |
+| 2:1 | 75% | 4,500 | 4,850 | 4,500 | yes | 0.2634 | 0.2097 | 0.2094 | 2.80 | 0.2973 [0.2813, 0.3143] | -0.0052 | 0.3182 |
+| 3:1 | 25% | 1,500 | 4,414 | 1,500 | yes | 0.0968 | 0.6128 | 0.6128 | 9.33 | 0.5857 [0.5715, 0.6008] | +0.1990 | 0.5916 |
+| 3:1 | 50% | 3,000 | 4,414 | 3,000 | yes | 0.1544 | 0.3822 | 0.3822 | 5.47 | 0.4597 [0.4415, 0.4783] | +0.0730 | 0.4668 |
+| 3:1 | 75% | 4,500 | 4,414 | 4,414 | no | 0.2500 | 0.0000 | 0.0000 | 3.00 | 0.3867 [0.3647, 0.4108] | +0.0000 | 0.4147 |
+| 5:1 | 25% | 1,500 | 3,259 | 1,500 | yes | 0.0968 | 0.4192 | 0.4191 | 9.33 | 0.6143 [0.5968, 0.6335] | +0.0722 | 0.6237 |
+| 5:1 | 50% | 3,000 | 3,259 | 3,000 | yes | 0.1544 | 0.0733 | 0.0733 | 5.47 | 0.5503 [0.5232, 0.5777] | +0.0082 | 0.5615 |
+| 5:1 | 75% | 4,500 | 3,259 | 3,259 | no | 0.1666 | 0.0000 | 0.0000 | 5.00 | 0.5422 [0.5140, 0.5710] | +0.0000 | 0.5599 |
+| 7.5:1 | 25% | 1,500 | 2,067 | 1,500 | yes | 0.0968 | 0.1773 | 0.1771 | 9.33 | 0.6502 [0.6269, 0.6759] | +0.0095 | 0.6639 |
+| 7.5:1 | 50% | 3,000 | 2,067 | 2,067 | no | 0.1176 | 0.0000 | 0.0000 | 7.50 | 0.6407 [0.6132, 0.6717] | +0.0000 | 0.6554 |
+| 7.5:1 | 75% | 4,500 | 2,067 | 2,067 | no | 0.1176 | 0.0000 | 0.0000 | 7.50 | 0.6407 [0.6132, 0.6717] | +0.0000 | 0.6554 |
+| 10:1 | 25% | 1,500 | 1,359 | 1,359 | no | 0.0909 | 0.0000 | 0.0000 | 10.00 | 0.6783 [0.6515, 0.7078] | +0.0000 | 0.7033 |
+| 10:1 | 50% | 3,000 | 1,359 | 1,359 | no | 0.0909 | 0.0000 | 0.0000 | 10.00 | 0.6783 [0.6515, 0.7078] | +0.0000 | 0.7033 |
+| 10:1 | 75% | 4,500 | 1,359 | 1,359 | no | 0.0909 | 0.0000 | 0.0000 | 10.00 | 0.6783 [0.6515, 0.7078] | +0.0000 | 0.7033 |
+| 15:1 | 25% | 1,500 | 687 | 687 | no | 0.0625 | 0.0000 | 0.0000 | 15.01 | 0.7412 [0.7158, 0.7703] | +0.0000 | 0.7471 |
+| 15:1 | 50% | 3,000 | 687 | 687 | no | 0.0625 | 0.0000 | 0.0000 | 15.01 | 0.7412 [0.7158, 0.7703] | +0.0000 | 0.7471 |
+| 15:1 | 75% | 4,500 | 687 | 687 | no | 0.0625 | 0.0000 | 0.0000 | 15.01 | 0.7412 [0.7158, 0.7703] | +0.0000 | 0.7471 |
+| 20:1 | 25% | 1,500 | 339 | 339 | no | 0.0476 | 0.0000 | 0.0000 | 20.01 | 0.7533 [0.7330, 0.7772] | +0.0000 | 0.7639 |
+| 20:1 | 50% | 3,000 | 339 | 339 | no | 0.0476 | 0.0000 | 0.0000 | 20.01 | 0.7533 [0.7330, 0.7772] | +0.0000 | 0.7639 |
+| 20:1 | 75% | 4,500 | 339 | 339 | no | 0.0476 | 0.0000 | 0.0000 | 20.01 | 0.7533 [0.7330, 0.7772] | +0.0000 | 0.7639 |
 
 #### Mandatory quota (a different problem)
 
@@ -536,7 +575,7 @@ A shift of \(\Delta\) in the log odds equals scaling the cost ratio by \(e^{\Del
 
 #### Accounts near the threshold
 
-The decisions that can change under a probability error are those near the threshold. The table counts primary-probability accounts within the stated distance of the threshold on the log-odds scale.
+Accounts near the threshold are the most susceptible to small probability perturbations (section 3.3). The excess expected cost of a flipped decision grows with the distance from the threshold, so the count below measures susceptibility and not cost. The table counts primary-probability accounts within the stated distance of the threshold on the log-odds scale.
 
 | L:C | Threshold | Within 0.10 log odds | Within 0.25 log odds |
 | --- | --- | --- | --- |
@@ -616,7 +655,7 @@ The fairness audit is in `reports/fairness_assessment.md` and `reports/figures/v
 
 - The costs \(L\) and \(C\) are hypothetical scenario inputs. There is no loss given default, exposure, income or profit in the data, so no result is a profit, a loss rate, or a recommended policy.
 - The actions are hypothetical account-level actions on existing cardholders. The results are not causal effects of accepting or rejecting any account, and do not describe origination.
-- The Bayes rule is optimal only for correct probabilities. The estimated probabilities are approximately calibrated, and the cost of the error is concentrated near the threshold.
+- The Bayes rule is optimal only for correct probabilities. The estimated probabilities are approximately calibrated. Accounts near the threshold are the most susceptible to small probability errors, while an incorrect decision farther from the threshold has a larger excess expected cost (section 3.3).
 - Constant costs and additive objectives are assumed. Portfolio effects (capacity use proportional to balance, correlated defaults, concentration) are not modeled.
 - Everything is one snapshot of Taiwanese cardholders in 2005. The default definition and the population may not transfer.
 - The validation sample was already examined in Phases 4 and 5, including four of the ten scenarios, and its results here are exploratory. Newly specified analyses are not independent confirmatory evidence.
@@ -646,4 +685,4 @@ The holdout was not scored, read or evaluated in Phase 6. The confirmatory famil
 python -m credit_risk.economics.runner
 ```
 
-The command verifies the pinned digests, verifies (or, the first time, freezes) the protocol, reruns every block and regenerates the JSON, the reports, the figures and the notebook. Execution time 1.9 s with at most 2 workers.
+The command verifies the pinned digests, verifies (or, the first time, freezes) the protocol, reruns every block and regenerates the JSON, the reports, the figures and the notebook. Execution time 1.6 s with at most 2 workers.

@@ -132,10 +132,22 @@ decision is \(|\delta(p)|=(L+C)\,|p-t|\). The total excess cost is therefore
 \text{regret}=(L+C)\;E\!\left[\,|p-t|\;\mathbf 1\{\hat p\le t<p\ \text{or}\ p\le t<\hat p\}\right].
 \]
 
-Only accounts near the threshold contribute, and each contributes in proportion to its distance
-from the threshold. A calibration error that is large in a region far from \(t\) costs nothing,
-and a small error at \(t\) costs little. This is why global calibration is not enough, and why
-the report examines calibration in the accepted set, near the threshold and in the tails.
+Two effects pull in opposite directions, and neither one alone locates the cost of error.
+
+- **Susceptibility.** An account is misclassified only if the error is large enough to carry
+  \(\hat p\) across \(t\). Accounts near \(t\) are therefore the most susceptible to small probability
+  perturbations: a small error flips them, while an account far from \(t\) is unaffected unless the error
+  is large.
+- **Severity.** Each wrong decision costs \((L+C)\,|p-t|\), so an incorrect decision far from \(t\) has a
+  larger excess expected cost than one near \(t\). A flip of an account that sits exactly at \(t\) costs
+  nothing.
+
+Which accounts dominate the total depends on the distribution of the errors \(\hat p-p\) and on the density of
+\(p\) around \(t\). If the errors are small, only near-threshold accounts can flip and each flip is cheap. If
+the errors are large or biased in some region (a tail, a subgroup), accounts farther from \(t\) flip and cost
+more each. A calibration error that does not move any account across \(t\) costs nothing. This is why global
+calibration is not enough, and why the report examines calibration in the accepted set, near the threshold and in
+the tails.
 
 A shift of the log odds by \(\Delta\) is exactly equivalent to rescaling the cost ratio. Accept
 if \(\operatorname{odds}(p)\,e^{\Delta}\le C/L\), which is the same as
@@ -156,11 +168,21 @@ probability lies between \(t\) and \(1/2\). The difference is empty if and only 
 is \(L=C\). For \(L>C\) every changed account is accepted by the conventional rule and rejected by
 the economic rule. For \(L<C\) the direction reverses.
 
-A move of one account from accept to reject changes realized cost by \(C\,(1-y)-L\,y\), which
-lowers cost exactly when the account defaults. Over a set of moved accounts the move lowers
-realized cost if and only if the observed default rate among them exceeds the break-even rate
-\(t=C/(L+C)\). This gives a direct empirical check of whether the realized saving is plausible
-given the observed outcomes of the accounts that change.
+The direction of the realized saving depends on the direction of the move, and it reverses when
+\(L<C\). Let the changed set contain \(m\) accounts of which \(d\) default, so the observed default rate
+is \(d/m\).
+
+- **\(L>C\) (\(t<\tfrac12\)): accept to reject.** One account changes cost by \(C\,(1-y)-L\,y\), which is a
+  saving exactly when the account defaults. Over the set the change is \(C(m-d)-Ld\), a saving if and only if
+  \(d/m>t\).
+- **\(L<C\) (\(t>\tfrac12\)): reject to accept.** One account changes cost by \(L\,y-C\,(1-y)\), which is a
+  saving exactly when the account does not default. Over the set the change is \(Ld-C(m-d)\), a saving if and
+  only if \(d/m<t\).
+- **\(L=C\):** the set is empty.
+
+The break-even rate is \(t=C/(L+C)\) in both cases. Comparing the observed default rate among the changed
+accounts with \(t\) is a direct empirical check of whether the realized saving is plausible given the
+outcomes of the accounts that change, and the comparison points the other way at \(L<C\).
 """
 
 VALUE_DERIVATION = r"""
@@ -211,10 +233,27 @@ costs, one unit of capacity per account, and probabilities taken as given. If an
 example, balances differ so accounts use different capacity, or defaults are correlated), the
 optimal ranking would be different, for instance by \(\delta_i\) per unit of capacity used.
 
-When the capacity binds (\(K<m\)), the Lagrangian view is a stricter cutoff,
-\(t-\mu/(L+C)\) with shadow price \(\mu=C-p_{(K)}(L+C)\geq 0\), the saving from one more unit of
-capacity. The marginal accepted account has probability \(p_{(K)}\), and the cost ratio at which
-it would be indifferent is \((1-p_{(K)})/p_{(K)}\).
+**Shadow price of the continuous relaxation.** Relax \(a_i\in\{0,1\}\) to \(0\le a_i\le1\) and let
+\(\delta_{(1)}\le\delta_{(2)}\le\cdots\) be the sorted incremental costs. The optimal value is
+\(V(K)=\sum_{j\le\min(K,m)}\delta_{(j)}\), a convex piecewise-linear function of \(K\) whose slope changes at
+each integer. The dual price of the capacity constraint is nonnegative. It is zero when the constraint is slack
+(\(K>m\)), and at an integer \(K\le m\) it is an interval,
+
+\[
+\mu\in\big[\max(0,\,-\delta_{(K+1)}),\;-\delta_{(K)}\big],\qquad -\delta_{(K)}=C-p_{(K)}(L+C),
+\]
+
+where every \(\mu\) in the interval gives the same accepted set, through the stricter cutoff
+\(p\le t-\mu/(L+C)\). The table reports the upper endpoint \(-\delta_{(K)}\) as the "shadow price". That is the
+cost saved by the marginal *accepted* account, and equivalently what is lost if the capacity shrinks by one. It
+is **not** the discrete value of *expanding* capacity.
+
+**Discrete marginal value of capacity.** Adding one unit of capacity admits the next eligible account, with
+probability \(p_{(K+1)}\), and changes the expected cost by \(\delta_{(K+1)}\). The value of the expansion is
+\(\max(0,-\delta_{(K+1)})=\max(0,\,C-p_{(K+1)}(L+C))\), which depends on the next account, is at most the
+shadow price above, and is zero once no further account has \(p\le t\). The two quantities coincide only when
+\(p_{(K+1)}=p_{(K)}\). The marginal accepted account has probability \(p_{(K)}\), and the cost ratio at which it
+would be indifferent is \((1-p_{(K)})/p_{(K)}\).
 
 A **mandatory quota** (exactly \(K\) accounts accepted) is a different problem. If \(K>m\), the
 quota forces accounts with \(\delta_i>0\) into the accepted set and expected cost rises. Both are
@@ -732,7 +771,8 @@ def _capacity(result: Result) -> str:
             "Accepted",
             "Binds",
             "Marginal probability",
-            "Shadow price",
+            "Shadow price (upper dual endpoint)",
+            "Value of one more unit of capacity",
             "Marginal implied L:C",
             "Realized cost [95% CI]",
             "Realized - unconstrained",
@@ -748,6 +788,7 @@ def _capacity(result: Result) -> str:
                 "yes" if r["binding"] else "no",
                 num(r["marginal_probability"], 4),
                 num(r["shadow_price"], 4),
+                num(r["expansion_value"], 4),
                 num(r["implied_cost_ratio_of_marginal_account"], 2),
                 est(r["realized_cost_interval"], 4),
                 num(r["realized_cost_minus_unconstrained"], 4, signed=True),
@@ -968,8 +1009,10 @@ def _calibration(result: Result) -> str:
             "(acceptance rate change), realized cost change with a 95% paired interval (negative is cheaper than the primary).\n",
             table(["L:C", "-0.25", "-0.10", "+0.10", "+0.25"], shift_rows),
             "\n#### Accounts near the threshold\n\n"
-            "The decisions that can change under a probability error are those near the threshold. The table counts "
-            "primary-probability accounts within the stated distance of the threshold on the log-odds scale.\n",
+            "Accounts near the threshold are the most susceptible to small probability perturbations (section 3.3). The "
+            "excess expected cost of a flipped decision grows with the distance from the threshold, so the count below "
+            "measures susceptibility and not cost. The table counts primary-probability accounts within the stated "
+            "distance of the threshold on the log-odds scale.\n",
             table(["L:C", "Threshold", "Within 0.10 log odds", "Within 0.25 log odds"], near_rows),
             "\n#### Calibration inside the accepted set\n\n"
             "Global calibration (Phase 5) does not imply calibration in every region. The table compares predicted and "
@@ -1038,7 +1081,8 @@ def _limitations() -> str:
             "- The actions are hypothetical account-level actions on existing cardholders. The results are not causal effects of "
             "accepting or rejecting any account, and do not describe origination.",
             "- The Bayes rule is optimal only for correct probabilities. The estimated probabilities are approximately "
-            "calibrated, and the cost of the error is concentrated near the threshold.",
+            "calibrated. Accounts near the threshold are the most susceptible to small probability errors, while an incorrect "
+            "decision farther from the threshold has a larger excess expected cost (section 3.3).",
             "- Constant costs and additive objectives are assumed. Portfolio effects (capacity use proportional to balance, correlated "
             "defaults, concentration) are not modeled.",
             "- Everything is one snapshot of Taiwanese cardholders in 2005. The default definition and the "

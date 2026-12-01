@@ -297,7 +297,7 @@ Original H4 asks whether economic thresholds produce different decisions than a 
 
 - The costs are hypothetical scenario inputs. The data contain no loss given default, exposure at default, income or profit, and no result is a profit, a loss rate or a recommended policy.
 - The actions are hypothetical account-level actions on existing cardholders and the study makes no causal claim.
-- The Bayes rule is optimal only for correct probabilities, constant costs and no portfolio dependence. Estimated probabilities are approximately calibrated, and the cost of the error is concentrated near the threshold.
+- The Bayes rule is optimal only for correct probabilities, constant costs and no portfolio dependence. Estimated probabilities are approximately calibrated. Accounts near the threshold are the most susceptible to small probability errors, while an incorrect decision farther from the threshold has a larger excess expected cost, \((L+C)|p-t|\).
 - Intervals are conditional on fixed predictions, treat cardholders as independent, ignore post-selection effects of Phase 5 and are unadjusted for multiplicity.
 - The isotonic benchmark is a step function, so comparisons with it at high ratios partly reflect the calibrator.
 - The data are one 2005 snapshot of Taiwanese cardholders. Nothing here is an out-of-time validation.
@@ -312,3 +312,31 @@ The holdout is to be scored once, using the procedure recorded in `reports/final
 - Phase 6 reproduces the stored Phase 5 realized and expected costs at the four Phase 5 scenarios exactly (maximum absolute difference 0.0). The saved validation outcome vector equals the authorized validation frame, and the Spearman correlation between the September repayment status and the primary probability is 0.444, which a misaligned row order would destroy.
 - Re-running the Phase 5 runner rewrites the Phase 5 artifacts at the 1e-13 level, so Phase 6 pins the digests and does not re-run it.
 - Account-level predictions, outcomes and demographic values stay under the gitignored `artifacts/` directory or in memory. The Phase 6 reports and the JSON contain aggregates only.
+
+## 16. Phase 7 pre-evaluation record, clarifications and amendment
+
+This section is written before the holdout is scored. It records everything that was fixed before any holdout prediction or outcome existed. The execution record of the evaluation is added below it afterwards (section 16.6). Sections 1 to 15 and `reports/final_evaluation_protocol.json` are not rewritten. A second, separate record file holds each change, so the frozen manifest keeps its original digest.
+
+### 16.1 Erratum: three mathematical clarifications to Phase 6
+
+Each item was checked against the implementation before the holdout was touched. All three were wording problems in the Phase 6 documentation and in two generated sentences. None was an implementation error, no decision, cost or interval changed, and the regenerated Phase 6 reports differ from the originals only in the corrected wording, the additive fields listed below and run metadata (timings and the recorded HEAD).
+
+1. **Where the cost of an error falls.** The Phase 6 limitations said the cost of error was "concentrated near the threshold". That conflates two things. Accounts near the threshold are the most susceptible to small probability perturbations, because a small change flips their decision. A decision that is wrong at probability `p` costs `(L + C)|p - t|` in excess expected cost, so each flip near the threshold is cheap and a wrong decision far from it is expensive.
+2. **Capacity shadow price.** For the maximum-capacity constraint the continuous relaxation has the optimal value `V(K)`, the sum of the `min(K, m)` smallest `delta_i = p_i(L + C) - C`, where `m` is the number of accounts with `delta_i <= 0`. Its dual price is nonnegative, is zero when the constraint is slack, and at an integer `K` is an interval `[max(0, -delta_(K+1)), -delta_(K)]`. The field `shadow_price` is the upper endpoint, the saving of the marginal accepted account. The discrete value of one more unit of capacity depends on the next eligible account and is a different number. Two additive fields now report it, `expansion_value` and `next_eligible_probability`. Existing fields are unchanged, and a test compares the reported price with the linear program and with brute force on constructed arrays.
+3. **H4 direction.** Among accounts whose decision changes between the 0.5 cutoff and the economic rule, the realized saving has a direction that depends on the cost ratio. For `L > C` the threshold is below 0.5 and the changed accounts move from accept to reject, which saves cost when their observed default rate exceeds `t`. For `L < C` the changed accounts move from reject to accept, which saves cost when the rate is below `t`. The Phase 6 sentence stated only the first case.
+
+Additive code change: `fairness_block` accepts a fixed reference-group mapping, which the holdout audit uses to apply the frozen reference rule (largest documented group by validation count) without using any holdout count. The default behavior is unchanged and the regenerated Phase 6 fairness report is identical to the earlier one except for the corrected sentences.
+
+### 16.2 Integrity verification
+
+The runner verifies, and refuses to run if any check fails: the approved checkpoint `ff71e11` is an ancestor of HEAD; the working tree is clean; the workbook, partition, development out-of-fold, validation prediction and isotonic knot digests equal the pinned values; the dependency lock and the major package versions match the recorded environment; the original manifest recomputes to the protocol digest `ed4d50d91ea378e773675672aec461ff0f79af01c93590a041c1fc09b3926c2b` and its file SHA-256 is `b9b280502daa744e92a220fd7a024bc0637941000c7561716e0bfc072eae66b0`. The refit models must reproduce the apparent development log loss, the saved validation predictions and the isotonic knots to 1e-9, and the holdout is not touched if they do not.
+
+### 16.3 Bootstrap precision amendment
+
+Recorded in `reports/bootstrap_precision_amendment.json` (digest `f6caa2ac60fa44f36715277aa75e3b20b8691dc7902de70681dc36f3460421a0`, file SHA-256 `260ee2ec865123f7215a31fe70bc2854193e1fb7c0429c05acd5834f76c9db5a`) before any holdout prediction existed. It changes one number: the confirmatory bootstrap uses 20,000 replicates instead of the 2,000 in the manifest. Everything else is preserved: the six comparisons and their comparators, the cost ratios 2:1, 5:1 and 10:1, the Bonferroni level `1 - 0.05/6`, the account resampling unit, the paired design, the percentile interval and the seed `DEFAULT_SEED + 800`. The replicates are drawn from one generator stream in batches, so the result does not depend on the batch size and the first 2,000 replicates equal the original specification. The reason is precision: the adjusted interval uses the 0.4167th and 99.5833rd percentiles, which at 2,000 replicates rest on about eight draws per tail.
+
+### 16.4 Evaluation configuration and evidence classes
+
+`reports/final_evaluation_configuration.json` (digest `53ed982b3d669d878d0800674fcc463da38a1e24ad66b0ed97d5582cfa156650`, file SHA-256 `c7e4213fe4acfb7f272dd792a6a85ed0e639d829b5fed0c05bb3b033f721c8a6`) fixes the frozen models, the metrics, the descriptive procedures and their seeds, the outputs and the order of operations (verify, predict, freeze and checksum predictions, only then reveal outcomes). The runner has a sealed outcome object that releases the holdout outcomes only for the frozen prediction file's SHA-256, and a guard that refuses a second evaluation. The receipt is written in two stages and carries its own digest.
+
+Only the six frozen comparisons are inferential. Everything else on the holdout, including predictive intervals, calibration, ten-ratio economics and the fairness audit, is descriptive. Development cross-validation decided H1 and H2. H3 does not apply because the identity calibration was selected. A holdout result does not establish performance on a future period, because the holdout is a same-period random sample of the same snapshot.

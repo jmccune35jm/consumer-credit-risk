@@ -87,10 +87,20 @@ Capacity constraints
     taken as given. A *maximum* capacity never forces an account with
     ``delta_i > 0`` into the accept set. A *mandatory quota* of exactly ``K``
     accepts the ``K`` smallest probabilities even where ``delta_i > 0``; it is
-    a different constraint and is reported separately. The Lagrangian view is a
-    threshold shift: ``accept if p <= (C - mu) / (L + C)`` with multiplier
-    ``mu >= 0`` equal to the negative incremental cost of the marginal
-    account, so a binding capacity is equivalent to a stricter cutoff.
+    a different constraint and is reported separately.
+
+    The continuous relaxation (``0 <= a_i <= 1``) has the optimal value
+    ``V(K) = sum of the min(K, m) smallest delta_i``, a piecewise-linear convex
+    function of ``K`` whose slope changes at each integer. Its dual price of the
+    capacity constraint is therefore an *interval* at an integer ``K``,
+    ``[max(0, -delta_(K+1)), -delta_(K)]``, nonnegative, and exactly zero when the
+    constraint is slack (``K > m``; at ``K = m`` the lower endpoint is zero). Any multiplier in the interval gives the
+    threshold shift ``accept if p <= (C - mu) / (L + C)`` with the same accept
+    set. ``shadow_price`` reports the *upper* endpoint ``-delta_(K)``, the cost
+    saved by the marginal *accepted* account (what is lost if capacity shrinks
+    by one). The discrete value of *expanding* capacity by one is a different
+    number, ``expansion_value = max(0, -delta_(K+1))``, which depends on the next
+    eligible account and is zero when no further account has ``delta <= 0``.
 
 Ties and determinism
     Accounts are ordered by ``(p, position)`` with a stable sort, where
@@ -380,12 +390,22 @@ def capacity_policy(
     )
     binding = bool(limit < economic) if not mandatory else bool(limit != economic)
     shadow: float | None = None
+    expansion: float | None = None
+    next_probability: float | None = None
     if not mandatory:
-        # Lagrange multiplier of the capacity maximum: the negative incremental expected
-        # cost of the marginal accepted account when the maximum binds, zero when it is slack.
+        # Upper endpoint of the dual interval of the capacity maximum: the negative incremental
+        # expected cost of the marginal accepted account when the maximum binds, zero when it
+        # is slack. The lower endpoint is the discrete value of one more unit of capacity, the
+        # negative incremental cost of the next eligible account (zero if there is none).
         shadow = 0.0
+        expansion = 0.0
         if binding and marginal is not None:
             shadow = max(0.0, cost_if_rejected - marginal * (loss_if_default + cost_if_rejected))
+        if chosen < economic:
+            next_probability = float(probability[order[chosen]])
+            expansion = max(
+                0.0, cost_if_rejected - next_probability * (loss_if_default + cost_if_rejected)
+            )
     return {
         "mask": mask,
         "capacity_limit": limit,
@@ -396,6 +416,8 @@ def capacity_policy(
         "n_forced_above_threshold": max(0, chosen - economic),
         "marginal_probability": marginal,
         "shadow_price": shadow,
+        "expansion_value": expansion,
+        "next_eligible_probability": next_probability,
         "boundary_tie_size": tie_size,
         "boundary_tie_selected": tie_selected,
         "boundary_tie_split": bool(0 < tie_selected < tie_size),

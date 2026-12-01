@@ -147,7 +147,7 @@ Exit criteria:
 
 ## Phase 7 — Testing and documentation
 
-Status: not started.
+Status: not started. The final holdout evaluation, which the Phase 5 and Phase 6 exit criteria defer, was assigned to the human-designated Phase 7 and is recorded in `docs/research_protocol.md` section 16, not here. This roadmap phase (estimator tests, README separation of definitions, assumptions and results, clean-environment rerun) remains open.
 
 Entry condition: Phase 6 exit criteria met.
 

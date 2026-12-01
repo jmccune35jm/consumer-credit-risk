@@ -1,0 +1,78 @@
+{
+  "amendment": {
+    "amends": {
+      "amended_value": 20000,
+      "document": "reports/final_evaluation_protocol.json",
+      "element": "protocol.holdout_plan.confirmatory_family.bootstrap.replicates",
+      "manifest_file_sha256": "b9b280502daa744e92a220fd7a024bc0637941000c7561716e0bfc072eae66b0",
+      "original_value": 2000,
+      "protocol_digest": "ed4d50d91ea378e773675672aec461ff0f79af01c93590a041c1fc09b3926c2b"
+    },
+    "constraints": {
+      "applies_to": "the confirmatory family only. Descriptive bootstraps keep 1,000 replicates, and validation analyses are unchanged.",
+      "family_or_comparisons_selected_from_results": false,
+      "original_manifest_modified": false,
+      "recorded_before_any_holdout_prediction_or_outcome": true
+    },
+    "name": "Final confirmatory bootstrap precision amendment",
+    "numerical_specification": {
+      "batching": {
+        "batch_size": 1000,
+        "memory": "a batch holds a 1,000 x n count matrix (about 48 MB for n = 6,000). No 20,000 x n matrix is formed.",
+        "stream": "one numpy.random.default_rng(seed) stream. Replicate b draws integers(0, n, size=n) in sequence, so the replicates do not depend on the batch size and the first 2,000 replicates are those of the original specification."
+      },
+      "monte_carlo_check": "the interval from the first 2,000 replicates is also reported, descriptively, beside the amended one. It is not a second family and it does not select anything.",
+      "quantile_levels": [
+        0.004166666666666667,
+        0.9958333333333333
+      ],
+      "quantile_method": "linear interpolation between order statistics (numpy default)"
+    },
+    "preserved_unchanged": {
+      "adjustment": "Bonferroni on percentile bootstrap intervals, level 1 - 0.05 / 6",
+      "comparators": [
+        "conventional_0.5_cutoff",
+        "development_constant_policy"
+      ],
+      "comparisons": "realized cost per account of the primary economic policy minus the comparator, for each comparator and ratio below",
+      "family_size": 6,
+      "family_wise_confidence_level": 0.95,
+      "individual_two_sided_level": 0.9916666666666667,
+      "interval": "percentile",
+      "pairing": "one bootstrap draw per replicate, shared by every comparison, so that differences are paired",
+      "ratios": [
+        "2:1",
+        "5:1",
+        "10:1"
+      ],
+      "resampling_unit": "holdout account (row)",
+      "scope": "conditional on fixed predictions, 2005 Taiwanese cardholders, hypothetical costs; no claim about a future population or causal effect",
+      "seed": 20261930,
+      "seed_rule": "DEFAULT_SEED + 800",
+      "support_criterion": "a comparison is supported if its adjusted interval lies entirely below zero, and contradicted if it lies entirely above zero"
+    },
+    "reason": "The six-comparison Bonferroni adjustment moves each tail of a percentile interval from 2.5% to 0.4167%. That quantile lies between the 9th and 10th smallest of 2,000 replicates, an order statistic so deep in the tail that its numerical (Monte Carlo) error is appreciable. With 20,000 replicates it lies between the 84th and 85th. The amendment changes the numerical precision of the estimate and does not change the question, the estimand or the evidence standard.",
+    "version": 1
+  },
+  "git": {
+    "branch": "main",
+    "head": "ff71e1140c9915119a8e5bd56d2928e6d8e4dba1",
+    "status_porcelain": [
+      "M docs/research_protocol.md",
+      " M notebooks/04_economic_decisions.ipynb",
+      " M reports/economic_decisions.json",
+      " M reports/economic_decisions.md",
+      " M reports/fairness_assessment.md",
+      " M src/credit_risk/economics/decisions.py",
+      " M src/credit_risk/economics/fairness_report.py",
+      " M src/credit_risk/economics/report.py",
+      " M src/credit_risk/economics/study.py",
+      "?? src/credit_risk/holdout/"
+    ],
+    "working_tree_clean": false
+  },
+  "holdout_outcomes_accessed_before_recording": false,
+  "holdout_predictions_computed_before_recording": false,
+  "recorded_at_utc": "2026-12-01T04:36:31Z",
+  "sha256": "f6caa2ac60fa44f36715277aa75e3b20b8691dc7902de70681dc36f3460421a0"
+}

@@ -203,8 +203,9 @@ def _miscalibrated_groups(result: Result) -> str:
         + f". These intervals are unadjusted, and at the 95% level about {tested / 20:.1f} of {tested} would exclude zero "
         "by chance if every group were calibrated, but groups within one attribute partition the same sample and are not "
         "independent (for example, a positive discrepancy in one MARRIAGE group tends to accompany a negative one in another). † marks a flagged small group, whose interval is wide and whose "
-        "estimate is unstable. The cost of a probability error is incurred near the threshold, so group-level "
-        "miscalibration matters for decisions. Overstated risk raises the rejection rate relative to what correct "
+        "estimate is unstable. A group-level probability error matters for decisions to the extent that it moves "
+        "accounts across the threshold; accounts near the threshold are the most susceptible, and a flipped decision "
+        "costs more the farther the account is from it. Overstated risk raises the rejection rate relative to what correct "
         "probabilities would give, other things equal. The acceptance rates in the tables below are what the rule "
         "actually produced."
     )
@@ -278,25 +279,49 @@ are scenario inputs, would be distributed across groups in one 2005 Taiwanese va
 """
 
 
-def build_fairness_report(result: Result) -> str:
-    """The full ``fairness_assessment.md`` text."""
+def build_fairness_report(result: Result, *, sample: str = "validation") -> str:
+    """The full fairness assessment text for the ``validation`` (Phase 6) or ``holdout`` (Phase 7) sample."""
+    holdout = sample == "holdout"
     fairness = result["fairness"]
     attributes = fairness["attributes"]  # type: ignore[index]
     scenarios = list(fairness["scenarios"])  # type: ignore[index]
+    opening = (
+        "Phase 7 of the consumer credit risk study, **final holdout sample** (6,000 accounts, scored once). "
+        if holdout
+        else "Phase 6 of the consumer credit risk study, **validation sample only**. "
+    )
     sections = [
-        "# Fairness assessment of the economic decision rule",
-        "Phase 6 of the consumer credit risk study, **validation sample only**. SEX, AGE, EDUCATION and MARRIAGE are "
+        "# Fairness assessment of the economic decision rule"
+        + (" on the final holdout" if holdout else ""),
+        opening + "SEX, AGE, EDUCATION and MARRIAGE are "
         "excluded from the models. This audit describes how the primary random forest (identity calibration) applied at "
         "the analytic threshold \\(t=C/(L+C)\\) is distributed across those groups at "
         f"{', '.join(scenarios[:-1])} and {scenarios[-1]}. It describes, and does not certify. It makes no claim about intent, legality or regulatory compliance, "
-        "and implements no group-specific threshold. All results are exploratory and descriptive and are conditional "
-        "on fixed predictions; intervals are unadjusted for multiplicity and do not allow for dependence between cardholders.",
+        "and implements no group-specific threshold. "
+        + (
+            "The audit definitions, groups and reliability rules are those frozen in Phase 6 and were not changed after the "
+            "holdout was scored. The audit is descriptive and is not one of the six confirmatory comparisons. "
+            if holdout
+            else "All results are exploratory and descriptive and are conditional "
+            "on fixed predictions; intervals are unadjusted for multiplicity and do not allow for dependence between cardholders."
+        )
+        + (
+            "Intervals are conditional on fixed predictions, are unadjusted for multiplicity and do not allow for dependence "
+            "between cardholders."
+            if holdout
+            else ""
+        ),
         "## 1. Definitions",
         DEFINITIONS,
         "## 2. Groups and reliability rules",
         "Groups were fixed in advance. SEX, EDUCATION and MARRIAGE use the documented codes. AGE uses the bands 21-29, 30-39, 40-49 and 50+ "
         "(ages below 21 would receive their own label rather than be dropped). The reference group for differences is the largest documented "
-        "group. Undocumented codes keep their own row, and are also pooled. Reliability rules, defined before the results: "
+        + (
+            "group by validation account count (the frozen rule, not recomputed from holdout counts). "
+            if holdout
+            else "group. "
+        )
+        + "Undocumented codes keep their own row, and are also pooled. Reliability rules, defined before the results: "
         "groups with fewer than 50 accounts are suppressed (no rate is shown); groups below 200 accounts are flagged †; a rate with a denominator below 30 is suppressed "
         "and below 100 is flagged †; an AUC needs both outcome classes and is undefined otherwise. Suppressed or undefined values are never printed as zero.",
         "## 3. Summary across groups",
@@ -305,7 +330,9 @@ def build_fairness_report(result: Result) -> str:
         _largest_gaps(result),
         "",
         _summary_table(result),
-        "\n![Validation fairness](figures/validation_fairness.png)",
+        "\n![Holdout fairness](figures/holdout_fairness.png)"
+        if holdout
+        else "\n![Validation fairness](figures/validation_fairness.png)",
     ]
     for index, name in enumerate(ATTRIBUTE_ORDER, start=4):
         attribute = attributes[name]
@@ -340,13 +367,19 @@ def build_fairness_report(result: Result) -> str:
             "For SEX, the value below 0.5 means females tend to have lower scores than males.\n",
             _proxy(result),
             "## 9. Discussion",
-            DISCUSSION,
+            DISCUSSION.replace("2005 Taiwanese validation sample", "2005 Taiwanese holdout sample")
+            if holdout
+            else DISCUSSION,
             "## 10. Limitations",
             "- One snapshot of one issuer in 2005, in one country. The attributes are recorded as in the source file, and their coding was not verified beyond the published documentation.\n"
             "- Group sample sizes are modest for some groups, and many group-level intervals are wide. A difference with an interval that includes zero is not evidence of equality.\n"
             "- The costs are scenario inputs, and the decisions are hypothetical. The audit says nothing about actual lending practice.\n"
-            "- Comparisons are on the same validation sample that was already used in Phases 4 and 5, so none of these results is confirmatory.\n"
-            "- Intersectional groups (for example SEX by AGE) are not examined because of sample size.\n"
+            + (
+                "- The holdout audit is descriptive and is not one of the pre-specified confirmatory comparisons. Its groups were not redefined after the results were seen.\n"
+                if holdout
+                else "- Comparisons are on the same validation sample that was already used in Phases 4 and 5, so none of these results is confirmatory.\n"
+            )
+            + "- Intersectional groups (for example SEX by AGE) are not examined because of sample size.\n"
             "- Proxy diagnostics are marginal associations and do not identify which features carry group information.",
         ]
     )

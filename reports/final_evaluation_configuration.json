@@ -1,0 +1,179 @@
+{
+  "configuration": {
+    "calibration": {
+      "ece_noise_floor": "simulated ECE of exactly calibrated predictions (Phase 5 convention, 500 draws, seed DEFAULT_SEED + 601), descriptive",
+      "identity_retention_diagnostic": {
+        "no_refit": "no calibrator is fit or refit on holdout observations and the selected calibrator is not changed whatever the result",
+        "tolerance_nats": 0.0005,
+        "what": "the already fitted Phase 5 recalibrators of the random forest are applied to the holdout scores and compared with the identity on log loss, Brier score and ECE, with paired intervals. The Phase 5 selection rule and its tolerance are applied descriptively, to report whether it would still retain the identity."
+      },
+      "measures": [
+        "mean predicted probability",
+        "observed prevalence",
+        "observed-to-expected ratio",
+        "fixed-offset calibration intercept",
+        "joint calibration intercept and slope",
+        "expected calibration error, 10 equal-frequency bins (frozen convention)",
+        "reliability table with Wilson intervals"
+      ]
+    },
+    "confirmatory_family": {
+      "amended_by": "reports/bootstrap_precision_amendment.json",
+      "defined_in": "reports/final_evaluation_protocol.json",
+      "level": 0.9916666666666667,
+      "replicates": 20000,
+      "reported_together": "all six comparisons, in one table and one figure, whatever the outcome",
+      "seed": 20261930
+    },
+    "economics": {
+      "analyses": "every analysis of the Phase 6 study, unchanged: scenarios and benchmark comparisons, H4, value of predictive information, the dense grid, frontier curves, capacity policies by rank, calibration sensitivity, accepted-set calibration, isotonic ties and the fairness audit",
+      "analytic_thresholds": "t = C / (L + C)",
+      "descriptive_bootstrap": {
+        "interval": "percentile 95%",
+        "replicates": 1000,
+        "seed": 20261830,
+        "seed_rule": "DEFAULT_SEED + 700 (the Phase 6 convention)",
+        "unit": "holdout account"
+      },
+      "development_prevalence": "from the saved development out-of-fold outcomes (chooses the constant policy). Holdout outcomes never choose a policy.",
+      "no_best_ratio": "no cost ratio and no threshold is selected from holdout outcomes",
+      "ratio_grid": [
+        0.5,
+        1.0,
+        1.5,
+        2.0,
+        3.0,
+        5.0,
+        7.5,
+        10.0,
+        15.0,
+        20.0
+      ]
+    },
+    "evaluation_once": {
+      "regeneration": "reports, figures and the notebook are regenerated from the frozen artifacts with --render-only, and the JSON is recomputed from the frozen artifacts with --verify-from-artifacts. Neither re-scores the holdout, refits a model or changes a method.",
+      "rule": "the command that scores the holdout refuses to run if the holdout prediction artifact or the receipt already exists"
+    },
+    "fairness": {
+      "comparison_with_validation": "descriptive, side by side, with no test of the difference between samples",
+      "definitions": "unchanged from the frozen manifest (groups, age bands, undocumented codes, suppression and flag rules, interval methods)",
+      "reference_group": "the largest documented group of each attribute by validation account count, taken from the stored Phase 6 audit. It is not recomputed from holdout counts or outcomes.",
+      "scenarios": [
+        "1:1",
+        "2:1",
+        "5:1",
+        "10:1"
+      ]
+    },
+    "models": {
+      "no_model_selection": "no feature, model, hyperparameter or calibrator is selected or revised",
+      "primary": {
+        "calibrator": "identity",
+        "class_weighting": "none",
+        "estimator": "random forest",
+        "hyperparameters": {
+          "max_depth": 12,
+          "max_features": 0.5,
+          "min_samples_leaf": 50,
+          "n_estimators": 200
+        },
+        "prediction_key": "random_forest/identity"
+      },
+      "refit_seed": 20261630,
+      "reproduction_tolerance": 1e-09,
+      "secondary_benchmark": {
+        "calibrator": "isotonic regression fitted on the logit's development out-of-fold predictions",
+        "estimator": "L2 expanded logit, C = 0.1",
+        "prediction_key": "expanded_logit/oof/isotonic",
+        "uncalibrated_key_for_sensitivity": "expanded_logit/identity"
+      }
+    },
+    "name": "Final holdout evaluation configuration",
+    "outputs": {
+      "aggregates_only": "the tracked outputs contain aggregates. No account-level prediction, identifier, demographic record or outcome array is tracked.",
+      "gitignored": [
+        "artifacts/holdout_predictions.npz",
+        "artifacts/holdout_evaluation_arrays.npz"
+      ],
+      "tracked": [
+        "reports/final_evaluation.json",
+        "reports/final_evaluation.md",
+        "reports/research_summary.md",
+        "reports/model_card.md",
+        "reports/holdout_fairness_assessment.md",
+        "reports/final_evaluation_receipt.json",
+        "notebooks/05_final_holdout_evaluation.ipynb",
+        "six figures under reports/figures/holdout_*.png"
+      ]
+    },
+    "predictive_performance": {
+      "bootstrap": {
+        "interval": "percentile 95%",
+        "paired": "one draw per replicate shared by every model",
+        "replicates": 1000,
+        "seed": 20261730,
+        "seed_rule": "DEFAULT_SEED + 600 (the Phase 5 convention)",
+        "unit": "holdout account"
+      },
+      "comparison_with_development_and_validation": {
+        "composition": "outcome prevalence, mean predicted probability and a fixed list of non-outcome covariates (credit limit, September repayment status, age, sex) by sample, standardized differences, and prevalence-adjusted skill measures (log-loss and Brier skill against the constant-prevalence predictor)",
+        "development": "saved development out-of-fold predictions (random forest family and expanded logit). The nested procedure that was carried forward is reported as the Phase 4 benchmark. No interval is recomputed for the development sample.",
+        "interpretation": "descriptive. A same-period holdout does not establish future predictive performance.",
+        "validation": "validation predictions are re-scored with the same bootstrap and seed as the holdout, and the holdout-minus-validation difference is the difference of two independent bootstrap distributions (percentile 95%)."
+      },
+      "metrics": [
+        "logarithmic loss",
+        "Brier score",
+        "ROC AUC",
+        "average precision (step-wise, scikit-learn definition)",
+        "accuracy, sensitivity, specificity, precision, F1 and the confusion matrix at the conventional 0.5 cutoff (descriptive, threshold dependent)"
+      ],
+      "models": [
+        "primary",
+        "secondary_benchmark",
+        "uncalibrated expanded logit (sensitivity)"
+      ]
+    },
+    "procedure": [
+      "verify the working tree is clean, the checkpoint, the workbook, partition, out-of-fold, validation-prediction, knot and Phase 5 digests, the manifest protocol digest and file digest, the amendment, this configuration and the software environment",
+      "refit the frozen estimators on the development rows only",
+      "check the development apparent log loss, the saved validation predictions and the saved isotonic knots to the tolerance above",
+      "load the holdout features with the outcome column removed and score them with the frozen models and calibrators",
+      "write the holdout predictions, compute their SHA-256 and record the prediction freeze in the receipt",
+      "only then reveal the outcomes, against the recorded digest, and evaluate once"
+    ],
+    "references": {
+      "bootstrap_amendment_digest": "f6caa2ac60fa44f36715277aa75e3b20b8691dc7902de70681dc36f3460421a0",
+      "manifest_file_sha256": "b9b280502daa744e92a220fd7a024bc0637941000c7561716e0bfc072eae66b0",
+      "manifest_protocol_digest": "ed4d50d91ea378e773675672aec461ff0f79af01c93590a041c1fc09b3926c2b"
+    },
+    "resources": {
+      "bootstrap_memory": "batches of 1,000 replicates",
+      "threads": "credit_risk.resources.bounded_threads",
+      "workers": "credit_risk.resources.worker_limit (default 2, CREDIT_RISK_MAX_WORKERS overrides)"
+    },
+    "version": 1
+  },
+  "git": {
+    "branch": "main",
+    "head": "ff71e1140c9915119a8e5bd56d2928e6d8e4dba1",
+    "status_porcelain": [
+      "M docs/research_protocol.md",
+      " M notebooks/04_economic_decisions.ipynb",
+      " M reports/economic_decisions.json",
+      " M reports/economic_decisions.md",
+      " M reports/fairness_assessment.md",
+      " M src/credit_risk/economics/decisions.py",
+      " M src/credit_risk/economics/fairness_report.py",
+      " M src/credit_risk/economics/report.py",
+      " M src/credit_risk/economics/study.py",
+      "?? reports/bootstrap_precision_amendment.json",
+      "?? src/credit_risk/holdout/"
+    ],
+    "working_tree_clean": false
+  },
+  "holdout_outcomes_accessed_before_recording": false,
+  "holdout_predictions_computed_before_recording": false,
+  "recorded_at_utc": "2026-12-01T04:36:31Z",
+  "sha256": "53ed982b3d669d878d0800674fcc463da38a1e24ad66b0ed97d5582cfa156650"
+}
