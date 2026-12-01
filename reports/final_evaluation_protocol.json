@@ -1,0 +1,383 @@
+{
+  "economic_results_computed_before_freeze": false,
+  "environment_at_freeze": {
+    "implementation": "CPython",
+    "machine": "arm64",
+    "packages": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "pandas": "2.3.3",
+      "scikit-learn": "1.9.1",
+      "scipy": "1.18.1",
+      "statsmodels": "0.14.6",
+      "threadpoolctl": "3.8.0",
+      "xlrd": "2.0.2"
+    },
+    "platform": "macOS-12.5.1-arm64-arm-64bit",
+    "python": "3.12.6",
+    "requirements_lock_sha256": "4c19082c8e666ce6f84d60d2dac80f9d8be8c0fbda34d34ed451660402369367"
+  },
+  "frozen_at_utc": "2026-12-01T03:32:38Z",
+  "git": {
+    "approved_checkpoint": "a020008",
+    "checkpoint_is_ancestor_of_head": true,
+    "head": "a0200086410fa5a890c2b970e7054ec82774bf05"
+  },
+  "protocol": {
+    "approved_checkpoint": "a020008",
+    "benchmark_policies": {
+      "accept_all": "accept every account",
+      "conventional_0.5_cutoff": "accept if p <= 0.5 using the primary probabilities",
+      "development_constant_policy": "accept all if pi_dev * L <= (1 - pi_dev) * C, else reject all, with pi_dev the development prevalence from the saved development out-of-fold outcomes. Validation or holdout outcomes never choose it.",
+      "expected_cost_measure": "expected cost is evaluated under the primary random forest probabilities for every policy so that policies share one reference measure. A model's own expected cost uses that model's probabilities and is labelled.",
+      "logistic_benchmark": "expanded logit with its selected isotonic calibrator under the same rule p <= C / (L + C)",
+      "reductions": "absolute reduction = benchmark cost - policy cost. Relative reduction = absolute / benchmark cost, withheld when the benchmark cost is zero.",
+      "reject_all": "reject every account",
+      "sensitivity_only": "uncalibrated expanded logit under the same rule"
+    },
+    "bootstrap": {
+      "conditional_on": "fixed predictions, fixed calibrators and fixed thresholds",
+      "draw": "simple random sample of n accounts with replacement, one draw shared by every policy so that differences are paired",
+      "interval": "percentile, 95%",
+      "multiplicity": "scenario grids, fairness comparisons and frontier curves are descriptive. No multiplicity-adjusted inference is claimed on the validation sample.",
+      "not_captured": [
+        "uncertainty in the development fit and the refit",
+        "person-level dependence (identifiers are not verified person keys)",
+        "hyperparameter and calibrator selection (post-selection)"
+      ],
+      "relative_reduction": "ratio of replicate means; replicates with a zero benchmark are excluded and the number excluded is reported",
+      "replicates": 1000,
+      "seed": 20261830,
+      "seed_rule": "DEFAULT_SEED + 700",
+      "unit": "validation account (row)"
+    },
+    "calibration_sensitivity": {
+      "alternatives": "the already fitted logistic and beta recalibrations of Phase 5",
+      "caution": "A satisfactory global calibration is not evidence of accurate calibration in every risk region.",
+      "log_odds_shift_equivalence": "a log-odds shift d is exactly a cost ratio scaled by exp(d) at fixed probabilities",
+      "log_odds_shifts": [
+        -0.25,
+        -0.1,
+        0.1,
+        0.25
+      ],
+      "near_threshold_bands_log_odds": [
+        0.1,
+        0.25
+      ],
+      "reported": [
+        "acceptance rate",
+        "decisions changed relative to the raw probabilities, with direction",
+        "share of accounts within each log-odds band of the threshold",
+        "implied raw-score cutoff of each strictly increasing recalibration",
+        "realized and expected cost, and the paired difference to raw"
+      ],
+      "tail_calibration": "within the primary accepted set at each ratio of the ten-ratio grid: count, mean predicted, observed default rate, Wilson interval, expected defaults and its Poisson-binomial z"
+    },
+    "economics": {
+      "assumptions": [
+        "risk-neutral decision-maker",
+        "correctly specified conditional probabilities for theoretical optimality",
+        "constant costs within each scenario",
+        "no portfolio-level dependence or capital constraint in the unconstrained rule",
+        "no empirical estimation of LGD, EAD, interest income or profitability",
+        "accept and reject are hypothetical account-level policy actions on existing cardholders; no causal effect of an action on a later default is claimed"
+      ],
+      "conventional_cutoff": 0.5,
+      "cost_matrix": {
+        "accept_default": "L",
+        "accept_non_default": 0.0,
+        "reject_default": 0.0,
+        "reject_non_default": "C"
+      },
+      "dense_ratio_grid": {
+        "high": 20.0,
+        "kind": "geometric",
+        "low": 0.5,
+        "n": 81
+      },
+      "equal_cost_equivalence": "L = C gives t = 1/2 exactly, so the economic and conventional accept sets coincide at 1:1",
+      "no_single_best_ratio": "No cost ratio is selected from the data. The true business costs are unknown.",
+      "normalization": "C = 1 hypothetical cost unit; L = the stated ratio L:C",
+      "phase5_scenarios": [
+        1.0,
+        2.0,
+        5.0,
+        10.0
+      ],
+      "ratio_grid": [
+        0.5,
+        1.0,
+        1.5,
+        2.0,
+        3.0,
+        5.0,
+        7.5,
+        10.0,
+        15.0,
+        20.0
+      ],
+      "threshold_convention": "accept if p <= t. Ties at the threshold are accepted. Probabilities are used unclipped.",
+      "threshold_formula": "t = C / (L + C)",
+      "units": "hypothetical cost units per account. Costs are not LGD, EAD, revenue, profit or realized savings."
+    },
+    "fairness": {
+      "age_bands": [
+        "21-29",
+        "30-39",
+        "40-49",
+        "50+"
+      ],
+      "age_bands_note": "bands are fixed here, before any group result. Ages below 21 would receive their own label and would not be dropped.",
+      "attributes": [
+        "SEX",
+        "AGE",
+        "EDUCATION",
+        "MARRIAGE"
+      ],
+      "categorical_handling": "documented legend levels keep their labels. Undocumented codes (EDUCATION 0, 5, 6; MARRIAGE 0) keep their own raw-code row labelled as unknown and are also pooled into one labelled undocumented row. They are never merged into 'others' and their meanings are not guessed.",
+      "definitions": {
+        "acceptance_rate": "accepted / accounts in the group",
+        "calibration_discrepancy": "mean(p - y) over the group (mean predicted minus observed prevalence)",
+        "default_rate_among_accepted": "accepted defaults / accepted accounts in the group",
+        "false_acceptance_rate": "accepted defaults / defaults in the group",
+        "false_rejection_rate": "rejected non-defaults / non-defaults in the group",
+        "prevalence": "defaults / accounts in the group",
+        "roc_auc": "within-group ROC AUC with DeLong interval, if each class has >= 30 accounts"
+      },
+      "interpretation_limits": "descriptive, historical Taiwanese accounts; no inference of intent; no claim of compliance with any lending regulation; the audit does not choose among competing fairness criteria",
+      "intervals": "Wilson 95% for proportions; normal approximation for the mean residual; DeLong for AUC; Newcombe for differences against the reference group. Unadjusted for multiplicity.",
+      "policy_audited": "primary random forest, economic rule p <= C/(L+C)",
+      "proxy_diagnostics": "association of the score with each attribute (AUC of the score for female, Spearman with age, eta squared across documented levels)",
+      "reference_group": "the largest documented group of each attribute by validation account count (an outcome-free rule)",
+      "reliability_rules": {
+        "flag_group_below": 200,
+        "flag_low_precision_below_denominator": 100,
+        "suppress_group_below": 50,
+        "suppress_rate_below_denominator": 30
+      },
+      "role": "audit attributes only; not model inputs, not policy inputs; no group-specific thresholds",
+      "scenarios": [
+        "1:1",
+        "2:1",
+        "5:1",
+        "10:1"
+      ]
+    },
+    "frontier": {
+      "capacity": {
+        "contrast_form": "mandatory quota: exactly K accepted, reported separately and labelled",
+        "fractions": [
+          0.25,
+          0.5,
+          0.75
+        ],
+        "holdout_rule": "capacity is applied by rank within the evaluated sample using probabilities only. No validation-derived probability cutoff is carried over.",
+        "ordering": "stable ascending sort of the probability. Ties are broken by ascending row position in the evaluated sample (carries no outcome information)",
+        "primary_form": "maximum capacity: accept the min(K, m) smallest probabilities, K = floor(fraction * n), m = number with p <= C/(L+C). No account with positive incremental expected cost is added.",
+        "tie_reporting": "size of any tied group split by the boundary, and the cost that a uniformly random choice within it would give"
+      },
+      "curves": [
+        "acceptance rate vs observed default prevalence among accepted",
+        "acceptance rate vs expected (mean predicted) default prevalence among accepted",
+        "acceptance rate vs realized cost, at each ratio of the ten-ratio grid",
+        "acceptance rate vs expected cost, at each ratio of the ten-ratio grid",
+        "cost ratio vs analytic optimal threshold"
+      ],
+      "exploratory_label": "A threshold or acceptance rate that minimizes realized cost on the validation sample is exploratory, in-sample, and optimistic. It never sets a holdout threshold.",
+      "threshold_grid": {
+        "n": 80,
+        "start": 0.01,
+        "step": 0.01,
+        "stop": 0.8
+      }
+    },
+    "h4": {
+      "equal_cost_check": "mathematical (t = 1/2 at L = C) and empirical (zero changed decisions and zero cost difference at 1:1)",
+      "note": "H4 concerns policy disagreement. The sign of the expected-cost difference is nonpositive by construction of the Bayes rule under the model's own probabilities. The realized-cost difference is a separate empirical question.",
+      "reported_per_ratio": [
+        "number and share of accounts whose decision changes",
+        "direction of the changes (conventional accept to economic reject, and the reverse)",
+        "difference in realized cost (economic - conventional)",
+        "difference in expected cost (economic - conventional)",
+        "paired bootstrap intervals for the two differences"
+      ],
+      "set_comparison": "symmetric difference of {p <= 0.5} and {p <= C/(L+C)}"
+    },
+    "holdout_plan": {
+      "confirmatory_family": {
+        "adjustment": "Bonferroni on percentile bootstrap intervals, level 1 - 0.05 / 6",
+        "bootstrap": {
+          "replicates": 2000,
+          "seed": 20261930,
+          "seed_rule": "DEFAULT_SEED + 800"
+        },
+        "comparators": [
+          "conventional_0.5_cutoff",
+          "development_constant_policy"
+        ],
+        "comparisons": "realized cost per account of the primary economic policy minus the comparator, for each comparator and ratio below",
+        "family_size": 6,
+        "ratios": [
+          "2:1",
+          "5:1",
+          "10:1"
+        ],
+        "scope": "conditional on fixed predictions, 2005 Taiwanese cardholders, hypothetical costs; no claim about a future population or causal effect",
+        "support_criterion": "a comparison is supported if its adjusted interval lies entirely below zero, and contradicted if it lies entirely above zero. All other results on the holdout are descriptive."
+      },
+      "integrity_requirements": {
+        "model_not_persisted": true,
+        "reproduction_tolerance": 1e-09,
+        "validation_agreement_required_before_holdout_scoring": true
+      },
+      "metrics": [
+        "log loss, Brier score, ROC AUC, average precision",
+        "calibration intercept (fixed-offset and joint), slope, ECE (10 equal-frequency bins), mean predicted, prevalence, observed-to-expected",
+        "all measures of the 'measures' block at every ratio",
+        "benchmark policy comparisons, H4 disagreement, value of information, calibration sensitivity, capacity policies by rank, and the fairness audit with the definitions above"
+      ],
+      "procedure": [
+        "verify checkpoint, workbook, partition and out-of-fold digests and this manifest's digest",
+        "refit the frozen random forest and expanded logit on the development rows with the seed above and check the Phase 5 apparent log loss to 1e-9",
+        "rescore the validation rows and check agreement with the saved validation predictions to 1e-9 before touching the holdout",
+        "refit the isotonic benchmark calibrator on the development out-of-fold predictions and check the saved knots to 1e-9",
+        "score the holdout once with the primary random forest (identity calibration) and the benchmark",
+        "evaluate once, with no revision of any model, threshold, calibrator, group definition or reporting criterion"
+      ],
+      "prohibited": [
+        "choosing a single best cost ratio from any sample",
+        "demographic-specific thresholds",
+        "using holdout outcomes to revise any frozen element",
+        "evaluating the holdout more than once"
+      ],
+      "scenario_grid": [
+        0.5,
+        1.0,
+        1.5,
+        2.0,
+        3.0,
+        5.0,
+        7.5,
+        10.0,
+        15.0,
+        20.0
+      ],
+      "status": "not executed in Phase 6. No holdout probability or outcome is computed or read.",
+      "thresholds": "analytic, t = C / (L + C), from the ratio grid above"
+    },
+    "integrity": {
+      "calibration_protocol_file_sha256": "f04e4d3666c01909352377f5a1a56a518a72cae54f45c931b78002197fa54611",
+      "calibration_results_sha256": "7dc78de930360715e7ed7e8734b35eaec667abd057fe4f639669eb1cd9c504b0",
+      "development_oof_sha256": "f56b8d99c714dbf637effac6727a36f580151c7c077be220fef4215fc638b106",
+      "isotonic_knots_sha256": "772200aeba2a226710938118c9575165a43223f02224a152cb4bf6f821d492cc",
+      "partition_sha256": "9bd583873450c49346625fccf6465b2d6b7dd842e36ae75c3a7ac7df16e789a8",
+      "phase5_calibration_protocol_sha256": "d79b79b10bee70f0bdfbfec2e18532bdf065c3ff5e7bb8f62f6d18139dbc2c5f",
+      "requirement": "Phase 6 reuses the saved validation predictions and refits nothing. It refuses to run if any digest above differs from the file on disk.",
+      "validation_predictions_sha256": "c547f65cef903ef94486c8e0fbc05095c38103414c461467f45516e9d406e368",
+      "workbook_sha256": "30c6be3abd8dcfd3e6096c828bad8c2f011238620f5369220bd60cfc82700933"
+    },
+    "measures": {
+      "counts_and_rates": [
+        "threshold",
+        "accepted and rejected counts",
+        "acceptance rate",
+        "observed default prevalence among accepted",
+        "observed default prevalence among rejected",
+        "false acceptance count (accepted defaults)",
+        "false rejection count (rejected non-defaults)"
+      ],
+      "primary": [
+        "realized hypothetical cost per account",
+        "expected hypothetical cost per account",
+        "expected minus realized cost per account"
+      ],
+      "scale": "per account; per-1000-account figures are reported for readability",
+      "undefined_handling": "a rate with an empty denominator is None and carries the reason. It is not reported as zero."
+    },
+    "models": {
+      "calibration_sensitivity_only": {
+        "expanded_logit": [
+          "expanded_logit/oof/logistic",
+          "expanded_logit/oof/beta"
+        ],
+        "note": "already fitted in Phase 5 on development out-of-fold predictions. The primary calibrator is not reselected.",
+        "random_forest": [
+          "random_forest/mixed/logistic",
+          "random_forest/mixed/beta",
+          "random_forest/rfoof/logistic",
+          "random_forest/rfoof/beta"
+        ]
+      },
+      "primary": {
+        "calibrator": "identity (no calibration), selected under the frozen Phase 5 rule",
+        "class_weighting": "none",
+        "estimator": "random forest",
+        "feature_design": "expanded_raw (LIMIT_BAL, BILL_AMT1-6, PAY_AMT1-6, dummy-coded PAY_0/2-6 with reference -1, no demographics), fit on development rows only (credit_risk.models.study.EXPANDED_SPEC with credit_risk.preprocessing.design.FoldDesign)",
+        "hyperparameters": {
+          "max_depth": 12,
+          "max_features": 0.5,
+          "min_samples_leaf": 50,
+          "n_estimators": 200
+        },
+        "phase5_apparent_insample_log_loss": 0.3981649325876889,
+        "prediction_key": "random_forest/identity",
+        "refit_seed": 20261630,
+        "refit_seed_rule": "DEFAULT_SEED + 500, DEFAULT_SEED = 20261130"
+      },
+      "secondary_benchmark": {
+        "calibrator": "isotonic regression fitted on the logit's development out-of-fold predictions (Phase 5 benchmark selection)",
+        "estimator": "L2 expanded logit, C = 0.1",
+        "feature_design": "same expanded_raw design",
+        "known_limitation": "isotonic regression produces few distinct probabilities; ties are documented where they affect an ordering",
+        "prediction_key": "expanded_logit/oof/isotonic",
+        "refit_seed": 20261630,
+        "uncalibrated_key_for_sensitivity": "expanded_logit/identity"
+      }
+    },
+    "name": "Phase 6 economic decision, policy sensitivity and fairness protocol, and final holdout manifest",
+    "seeds": {
+      "default_seed": 20261130,
+      "estimator_workers": "credit_risk.resources.worker_limit, default 2, CREDIT_RISK_MAX_WORKERS overrides",
+      "holdout_bootstrap_seed": 20261930,
+      "phase5_bootstrap_seed": 20261730,
+      "phase6_validation_bootstrap_seed": 20261830,
+      "refit_seed": 20261630,
+      "threads": "OpenMP and BLAS pools bounded by credit_risk.resources.bounded_threads"
+    },
+    "status_of_evidence": {
+      "classification": "Every Phase 6 analysis on the validation sample is exploratory and descriptive. Newly specified analyses are not independent confirmatory evidence. Intervals are conditional on fixed predictions and are not adjusted for multiplicity. The only pre-specified inferential comparisons are the holdout family below.",
+      "original_h4_text": "H4. Economic decision thresholds produce different credit decisions than a conventional classification threshold. Evaluation: on the validation partition, using the selected calibrated probability, compare the accept set under p(x) <= C / (L + C) with the accept set under p(x) <= 1/2. The result is the size of the symmetric difference of those sets, at more than one stated cost ratio. The threshold chosen for the reported decision is frozen before the holdout. L and C are scenario inputs. They are not estimated parameters, and they are not a loss given default.",
+      "phase5_scenarios_already_examined": [
+        "1:1",
+        "2:1",
+        "5:1",
+        "10:1"
+      ],
+      "phase6_exploratory_analyses": [
+        "realized and expected cost across the ten-ratio grid and the dense grid",
+        "benchmark policy comparisons and relative reductions",
+        "economic cost difference between the economic and the 0.5 rule (separate from H4)",
+        "value of predictive information, model-implied and realized",
+        "random forest versus logistic benchmark incremental value",
+        "policy frontiers, threshold grid, capacity constraints",
+        "calibration sensitivity, including log-odds shifts",
+        "tail calibration within accepted sets",
+        "demographic fairness audit"
+      ],
+      "prospective_hypothesis_carried": "H4 as written in docs/research_protocol.md section 10",
+      "validation_outcomes_already_examined": true
+    },
+    "value_of_information": {
+      "model_comparison": "random forest vs isotonic-calibrated logit, per ratio, realized and model-implied, with paired bootstrap intervals; reported as cost units per 1000 accounts, as a share of the model value, and as a share of R0. No materiality threshold is imposed.",
+      "model_implied": "pi is the mean of the model's own probabilities, a coherent distribution, so V >= 0 by Jensen's inequality",
+      "perfect_information_share": "V / R0 (perfect information gives zero cost)",
+      "r0": "min(pi L, (1 - pi) C)",
+      "r1": "mean(min(p L, (1 - p) C))",
+      "realized": "realized cost of the development constant policy minus realized cost of the model policy. It is not forced to be nonnegative.",
+      "v": "R0 - R1"
+    },
+    "version": 1
+  },
+  "sha256": "ed4d50d91ea378e773675672aec461ff0f79af01c93590a041c1fc09b3926c2b"
+}

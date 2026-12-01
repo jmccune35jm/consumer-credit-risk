@@ -1,6 +1,6 @@
 # Research protocol
 
-Status: sections 1 to 12 are the prospective design. They were written after the switch to UCI dataset 350 and before any model was fit, and they are kept as written. Structural checks of the workbook are recorded in `docs/data_dictionary.md`. Section 13 records the Phase 4 execution and the amendments made after the design, and section 14 records the Phase 5 execution and its amendments. The statements in sections 1 to 12 are the design. They are not findings, and a later amendment does not rewrite them.
+Status: sections 1 to 12 are the prospective design. They were written after the switch to UCI dataset 350 and before any model was fit, and they are kept as written. Structural checks of the workbook are recorded in `docs/data_dictionary.md`. Section 13 records the Phase 4 execution and the amendments made after the design, section 14 records the Phase 5 execution and its amendments, and section 15 records the Phase 6 execution and its amendments. The statements in sections 1 to 12 are the design. They are not findings, and a later amendment does not rewrite them.
 
 ## 1. Research question and business objective
 
@@ -260,3 +260,55 @@ The frozen model is the random forest above with no calibration. The expanded L2
 - The refit random forest reproduces the stored Phase 4 development refit exactly (apparent in-sample log loss difference 0.0).
 - The workbook is read whole into memory, as in earlier phases. Holdout rows are dropped before any frame is returned and are never indexed by an analytical function.
 - Account-level validation probabilities, outcomes and isotonic knots are under the gitignored `artifacts/` directory. No fitted estimator is serialized.
+
+## 15. Phase 6 execution record and amendments
+
+This section was added after Phase 6 ran. It is separate from the prospective design in sections 1 to 12 and from the records in sections 13 and 14. Section 10 (including the original H4) and section 11 are not rewritten. Everything below is either an observed fact about the executed work or a recorded departure from, or addition to, the design.
+
+### 15.1 What was executed
+
+The Phase 6 study uses the 6,000 validation accounts and the predictions that Phase 5 saved. No model was refit, no calibrator was refit or reselected, and the holdout was not scored or read. The primary model is the frozen uncalibrated random forest. The secondary benchmark is the expanded logit with its isotonic calibrator.
+
+The evaluation protocol was frozen in `reports/final_evaluation_protocol.json` (SHA-256 `ed4d50d91ea378e773675672aec461ff0f79af01c93590a041c1fc09b3926c2b`, frozen 2026-12-01T03:32:38Z) before any economic result was computed. It records the cost grid, the dense grid, the threshold convention (accept when `p <= C / (L + C)`, ties accepted), the benchmark policies, the measures, the bootstrap design, the fairness definitions and groups, the capacity rule, the original H4 text and the holdout plan. A later run recomputes the digest and stops if it differs. Phase 6 also refuses to run if any input digest (workbook, partition, development out-of-fold predictions, validation predictions, isotonic knots, Phase 5 results and Phase 5 protocol) differs from the pinned value. The validation outcomes and the four Phase 5 scenarios had already been examined, so every Phase 6 analysis on the validation sample is exploratory and descriptive.
+
+The cost ratios are L:C of 0.5, 1, 1.5, 2, 3, 5, 7.5, 10, 15 and 20 with C = 1, plus a geometric dense grid of 81 ratios from 0.5 to 20. The paired account bootstrap uses 1,000 replicates, percentile 95% intervals and seed `DEFAULT_SEED + 700`. Execution time was about 2 seconds after the inputs were loaded.
+
+### 15.2 H4
+
+Original H4 asks whether economic thresholds produce different decisions than a conventional threshold, judged by the size of the symmetric difference of the accept sets at more than one cost ratio. The two rules coincide at 1:1 (mathematically, since the threshold is exactly 1/2, and empirically, with zero changed decisions and zero cost difference). At the other nine ratios they differ for 266 (0.5:1) to 4,992 (20:1) of the 6,000 accounts. For L > C every changed account is accepted by the conventional rule and rejected by the economic rule, and for L < C the direction reverses. The realized-cost difference is a separate question. The paired interval for the realized reduction of the economic rule against the 0.5 cutoff lies above zero at all nine ratios other than 1:1. Those intervals are descriptive, unadjusted for multiplicity, conditional on fixed predictions, and computed on a sample that was already examined. The expected-cost difference is nonpositive by construction of the Bayes rule under the model's own probabilities and is not evidence about the model.
+
+### 15.3 Other results
+
+- The economic rule has a lower realized cost than accept-all and than reject-all at all ten ratios, and a lower realized cost than the development-selected constant policy at all ten, with the paired interval above zero at every ratio.
+- The model-implied value of predictive information, `V = R0 - R1`, is nonnegative by construction (Jensen's inequality, with the model's mean probability as the prevalence). It is largest among the ten ratios at 3:1. The realized value against the development-selected constant policy is not forced to be nonnegative and is reported separately.
+- The random forest has a lower realized cost than the isotonic logit benchmark, with an interval above zero, at 3:1 and every larger ratio in the grid, and the paired intervals include zero at 0.5:1 to 2:1. The benchmark's isotonic calibrator accepts no account at 20:1, and the uncalibrated logit under the same rule gives the same set of ratios.
+- A maximum capacity of 25%, 50% or 75% binds in 17 of the 30 ratio-capacity pairs for the random forest. A binding maximum never adds an account with positive incremental expected cost. A mandatory quota is reported separately because it can force such accounts. Ties are ordered by a stable ascending sort, and the tie-neutral cost is reported where a capacity boundary splits a tied group.
+- The four existing logistic and beta recalibrators change at most 107 of 6,000 decisions at any ratio. Log-odds shifts of up to 0.25 change up to 758. A shift is exactly equivalent to rescaling the cost ratio by its exponential. In accepted sets the random forest's observed default count is below its expected count at all ten ratios.
+- The fairness audit (SEX, AGE, EDUCATION, MARRIAGE at 1:1, 2:1, 5:1 and 10:1) is reported in `reports/fairness_assessment.md`. It is descriptive, makes no claim about intent or compliance, and implements no group-specific threshold. Five of the 14 reportable groups have a calibration-discrepancy interval that excludes zero: the two small undocumented-code EDUCATION groups (63 and 75 accounts, risk overstated), AGE 30-39 (overstated), MARRIAGE married (understated) and MARRIAGE single (overstated). These intervals are unadjusted for multiplicity, and groups within an attribute partition one sample and are not independent.
+
+### 15.4 Amendments and additions
+
+1. **Threshold selection.** The roadmap text for Phase 6 said to choose the reported threshold on the validation partition. Phase 6 instead fixes the thresholds analytically from the cost ratio, `t = C / (L + C)`, and does not select a single ratio or threshold. Validation-estimated cost-minimizing cutoffs, and capacity thresholds, are reported only as exploratory hindsight comparisons and are not carried to the holdout. This departure was decided before any economic result was computed.
+2. **Evidence status of the validation analyses.** Every economic analysis on the validation sample is exploratory. The only pre-specified inferential comparisons are the holdout family recorded in the manifest: the realized cost of the primary economic policy minus each of the 0.5 cutoff and the development-selected constant policy at 2:1, 5:1 and 10:1, with Bonferroni-adjusted 95% bootstrap intervals (2,000 replicates, seed `DEFAULT_SEED + 800`).
+3. **Additions after the freeze.** Most of what the reports contain was specified in the frozen protocol, including the dense grid, the accepted-set calibration diagnostics, the near-threshold counts, the tie handling and tie-neutral cost, the mandatory quota, the in-sample hindsight labeling, the log-odds-shift equivalence and the score-association diagnostics. The following were added after the freeze. They are descriptive, were not used for any decision, and do not change a frozen element (the protocol digest is unchanged): (a) the observed default rate among the accounts whose decision changes under H4, compared with the break-even rate `C / (L + C)`; (b) the capacity shadow price, the marginal accepted probability and the cost ratio at which the marginal account is indifferent; and (c) sentences in the reports that summarize agreement between model-implied and realized comparisons, the expected-versus-realized cost check, and the uncalibrated-logit comparison, all generated from the stored results.
+4. **Correction before reporting.** A field that records the cost ratio equivalent to a log-odds shift was first computed with the wrong sign (the shift scales the ratio by the exponential of the shift, not its reciprocal). It was found while drafting the report, before any report was generated, and a test now checks the equivalence against an independent recomputation.
+
+### 15.5 Limitations
+
+- The costs are hypothetical scenario inputs. The data contain no loss given default, exposure at default, income or profit, and no result is a profit, a loss rate or a recommended policy.
+- The actions are hypothetical account-level actions on existing cardholders and the study makes no causal claim.
+- The Bayes rule is optimal only for correct probabilities, constant costs and no portfolio dependence. Estimated probabilities are approximately calibrated, and the cost of the error is concentrated near the threshold.
+- Intervals are conditional on fixed predictions, treat cardholders as independent, ignore post-selection effects of Phase 5 and are unadjusted for multiplicity.
+- The isotonic benchmark is a step function, so comparisons with it at high ratios partly reflect the calibrator.
+- The data are one 2005 snapshot of Taiwanese cardholders. Nothing here is an out-of-time validation.
+
+### 15.6 Carried into Phase 7
+
+The holdout is to be scored once, using the procedure recorded in `reports/final_evaluation_protocol.json`: verify digests, refit the frozen random forest and logit on the development rows, check agreement with the saved validation predictions to 1e-9 before touching the holdout, apply analytic thresholds only, and evaluate once without revising any frozen element.
+
+### 15.7 Integrity record
+
+- Approved checkpoint `a020008`, an ancestor of HEAD when the study ran. Workbook SHA-256 `30c6be3abd8dcfd3e6096c828bad8c2f011238620f5369220bd60cfc82700933`. Partition file SHA-256 `9bd583873450c49346625fccf6465b2d6b7dd842e36ae75c3a7ac7df16e789a8`. Development out-of-fold predictions SHA-256 `f56b8d99c714dbf637effac6727a36f580151c7c077be220fef4215fc638b106`. Validation predictions SHA-256 `c547f65cef903ef94486c8e0fbc05095c38103414c461467f45516e9d406e368`. Isotonic knots SHA-256 `772200aeba2a226710938118c9575165a43223f02224a152cb4bf6f821d492cc`. Phase 5 results SHA-256 `7dc78de930360715e7ed7e8734b35eaec667abd057fe4f639669eb1cd9c504b0`. All were verified before the study ran and none was modified.
+- Phase 6 reproduces the stored Phase 5 realized and expected costs at the four Phase 5 scenarios exactly (maximum absolute difference 0.0). The saved validation outcome vector equals the authorized validation frame, and the Spearman correlation between the September repayment status and the primary probability is 0.444, which a misaligned row order would destroy.
+- Re-running the Phase 5 runner rewrites the Phase 5 artifacts at the 1e-13 level, so Phase 6 pins the digests and does not re-run it.
+- Account-level predictions, outcomes and demographic values stay under the gitignored `artifacts/` directory or in memory. The Phase 6 reports and the JSON contain aggregates only.

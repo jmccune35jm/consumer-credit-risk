@@ -1,6 +1,6 @@
 # Roadmap
 
-Phase 1 was conditionally approved. Phase 2 was approved. Phase 3 was accepted and the development-sample probability models of Phase 4 followed. Phase 4 was approved at commit `c2d4d7e`. Phase 5 (calibration and validation-sample evaluation) is complete locally and awaiting human review. The validation partition was scored once under a frozen protocol. The final holdout has not been evaluated.
+Phase 1 was conditionally approved. Phase 2 was approved. Phase 3 was accepted and the development-sample probability models of Phase 4 followed. Phase 4 was approved at commit `c2d4d7e`. Phase 5 (calibration and validation-sample evaluation) was approved at commit `a020008`. Phase 6 (economic decisions, policy sensitivity and fairness assessment) is complete locally and awaiting human review. It used the validation sample only, under an evaluation protocol frozen before any economic result was computed. The final holdout has not been evaluated.
 
 Each phase below has an exit condition. An exit condition is a gate on the work, not a result that has already been produced.
 
@@ -126,19 +126,24 @@ Exit criteria:
 
 ## Phase 6 — Economic decision optimization
 
-Status: not started.
+Status: complete locally and awaiting human review before Phase 7. The study used the 6,000 validation accounts and the predictions saved in Phase 5. The evaluation protocol and the final holdout manifest were frozen in `reports/final_evaluation_protocol.json` (SHA-256 `ed4d50d91ea378e773675672aec461ff0f79af01c93590a041c1fc09b3926c2b`) before any economic result was computed. The holdout was not scored or read. Every validation-sample result is exploratory and descriptive: the validation outcomes and four of the ten scenarios had already been examined in Phase 5.
 
-Entry condition: Phase 5 validation exit criteria met and reviewed. The selected calibrator is the identity map on the frozen random forest, with the expanded logit as the secondary benchmark.
+Entry condition met: Phase 5 approved at `a020008`. The primary model is the frozen random forest with the identity calibration, and the benchmark is the expanded logit with its isotonic calibrator.
 
-State the costs as assumptions. For constant `L > 0` and `C >= 0`, the accept rule is `p(x) <= C / (L + C)`, using the calibrated probability. Choose the reported threshold on the validation partition and freeze it before the holdout. Report how the decision changes with the cost ratio. This dataset has no loss given default and no exposure at default. Do not replace either with 1 except as a named hypothetical scenario. This phase does not produce a regulatory capital ratio.
+Executed: the cost matrix, the Bayes rule `p <= C / (L + C)` and its derivation; realized and expected cost, kept separate, at ten cost ratios (0.5 to 20, with C = 1) and an 81-point dense grid; benchmark policies (accept all, reject all, the 0.5 cutoff, the development-selected constant policy and the logit); H4 as the symmetric difference of the 0.5 and economic accept sets, with the cost question kept separate; the model-implied and realized value of predictive information; policy frontiers and capacity constraints (maximum capacity separate from a mandatory quota, with deterministic tie handling); calibration sensitivity (existing recalibrators, log-odds shifts, accepted-set calibration and isotonic ties); a descriptive fairness audit on SEX, AGE, EDUCATION and MARRIAGE; and a paired account bootstrap.
+
+Outcome: the two rules coincide at 1:1 and differ for 266 to 4,992 of 6,000 accounts at the other ratios. The economic rule has a lower realized cost than the 0.5 cutoff (paired interval above zero at the nine ratios other than 1:1) and than the development-selected constant policy (at all ten ratios). The random forest is cheaper than the isotonic logit benchmark at 3:1 and above, and the intervals include zero at 0.5:1 to 2:1. These intervals are descriptive, conditional on fixed predictions and unadjusted for multiplicity. See `reports/economic_decisions.md`, `reports/fairness_assessment.md` and `docs/research_protocol.md` section 15.
+
+Amendments and limitations: see `docs/research_protocol.md` section 15. Thresholds are analytic, and no single ratio or validation-estimated threshold is selected (a departure from the earlier roadmap wording, decided before any result). The costs are hypothetical scenario inputs. The data contain no loss given default or exposure at default, and nothing here is a regulatory capital measure.
 
 Exit criteria:
 
-- [ ] Costs stated as assumptions
-- [ ] Threshold derived from those costs
-- [ ] Sensitivity of the decision to the cost ratio reported
-- [ ] No invented loss given default or exposure
-- [ ] No regulatory capital claim
+- [x] Costs stated as assumptions
+- [x] Threshold derived from those costs (analytic, `C / (L + C)`; no validation-selected threshold)
+- [x] Sensitivity of the decision to the cost ratio reported (ten ratios, a dense grid and capacity constraints)
+- [x] No invented loss given default or exposure
+- [x] No regulatory capital claim
+- [x] Final evaluation protocol frozen before any holdout evaluation (not executed)
 
 ## Phase 7 — Testing and documentation
 

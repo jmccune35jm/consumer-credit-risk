@@ -1,6 +1,6 @@
 # Consumer Credit Risk Modeling
 
-Status: Phase 4 (development-sample model comparison) is approved. Phase 5 (probability calibration and validation-sample evaluation) is complete locally and awaiting human review. The dataset is the UCI Default of Credit Card Clients file (dataset 350, CC BY 4.0). The workbook is stored untracked under `data/raw/`. Probability models were fit and cross-validated on the 18,000 development accounts, candidate calibrators were fit on development out-of-fold predictions, and the 6,000 validation accounts were scored once under a protocol frozen before their outcomes were read. The final holdout has not been evaluated. `reports/exploratory_analysis.md` and `reports/model_development.md` describe the development partition. `reports/probability_calibration.md` describes the validation partition.
+Status: Phase 4 (development-sample model comparison) and Phase 5 (probability calibration and validation-sample evaluation) are approved. Phase 6 (economic decisions, policy sensitivity and fairness assessment) is complete locally and awaiting human review. The dataset is the UCI Default of Credit Card Clients file (dataset 350, CC BY 4.0). The workbook is stored untracked under `data/raw/`. Probability models were fit and cross-validated on the 18,000 development accounts, candidate calibrators were fit on development out-of-fold predictions, and the 6,000 validation accounts were scored once under a protocol frozen before their outcomes were read. The final holdout has not been evaluated. `reports/exploratory_analysis.md` and `reports/model_development.md` describe the development partition. `reports/probability_calibration.md`, `reports/economic_decisions.md` and `reports/fairness_assessment.md` describe the validation partition. The Phase 6 evaluation protocol and the final holdout manifest are frozen in `reports/final_evaluation_protocol.json`.
 
 The estimand is the probability of next-month default for an existing cardholder, using information available at the September 2005 cutoff. It is not a probability for a new applicant and it is not a claim about contemporary US lending.
 
@@ -14,7 +14,7 @@ The project does not implement a regulatory capital model, and it will not use e
 
 ## Planned methodology
 
-The steps below are the prospective methodology. The development-sample exploration in `reports/exploratory_analysis.md` and the development cross-validation in `reports/model_development.md` have been run. The calibrators were fit and evaluated in Phase 5, and the economic decision study has not been run. Where Phase 4 departed from the prospective design, the departure is listed under Phase 4 amendments below and in `docs/research_protocol.md` section 13. This section is left as the design that was written first.
+The steps below are the prospective methodology. The development-sample exploration in `reports/exploratory_analysis.md` and the development cross-validation in `reports/model_development.md` have been run. The calibrators were fit and evaluated in Phase 5, and the economic decision study was run on the validation sample in Phase 6 (see below). Where Phase 4 departed from the prospective design, the departure is listed under Phase 4 amendments below and in `docs/research_protocol.md` section 13. This section is left as the design that was written first.
 
 **Target and sample.** `Y` is `default payment next month` on the UCI workbook. The history columns run from April through September 2005, and the horizon is the following month. The rows are existing cardholders. The UCI page does not state a days-past-due cutoff inside that month, and this project does not invent one.
 
@@ -69,7 +69,11 @@ consumer-credit-risk/
 ├── reports/probability_calibration.md   # Phase 5 validation-sample calibration study
 ├── reports/calibration_comparison.json  # Phase 5 aggregates, no account rows
 ├── reports/calibration_protocol.json    # protocol frozen before validation outcomes were read
-├── reports/figures/              # development-sample figures
+├── reports/economic_decisions.md        # Phase 6 economic decision study, validation sample
+├── reports/economic_decisions.json      # Phase 6 aggregates, no account rows
+├── reports/fairness_assessment.md       # Phase 6 descriptive group audit
+├── reports/final_evaluation_protocol.json  # Phase 6 frozen protocol and final holdout manifest
+├── reports/figures/              # validation and development-sample figures
 ├── src/credit_risk/
 │   ├── config.py                 # explicit seeds
 │   ├── paths.py                  # checkout layout
@@ -88,16 +92,17 @@ consumer-credit-risk/
 │   ├── preprocessing/design.py   # fold-wise standardization and category coding
 │   ├── evaluation/metrics.py     # proper scores, ROC AUC, average precision
 │   ├── calibration/              # calibrators, diagnostics, decisions, frozen study, runner, report
-│   └── economics/decisions.py    # cost threshold, not applied
+│   └── economics/                # decisions, fairness, frozen protocol, study, runner, report
 ├── tests/
 ├── notebooks/01_exploratory_analysis.ipynb
 ├── notebooks/02_model_development.ipynb
 ├── notebooks/03_probability_calibration.ipynb
+├── notebooks/04_economic_decisions.ipynb
 ├── data/raw/                     # untracked UCI zip and workbook
 └── artifacts/                    # untracked partition membership and out-of-fold predictions
 ```
 
-`credit_risk.data`, `credit_risk.features`, `credit_risk.statistics`, `credit_risk.models`, `credit_risk.evaluation`, `credit_risk.calibration`, and `credit_risk.economics` expose an implementation status. Importing them does not produce a fitted object. `credit_risk.calibration` reports `validation_calibration` and `credit_risk.economics` is still `not_implemented`.
+`credit_risk.data`, `credit_risk.features`, `credit_risk.statistics`, `credit_risk.models`, `credit_risk.evaluation`, `credit_risk.calibration`, and `credit_risk.economics` expose an implementation status. Importing them does not produce a fitted object. `credit_risk.calibration` reports `validation_calibration` and `credit_risk.economics` reports `validation_economic_analysis`.
 
 ## Environment
 
@@ -142,6 +147,13 @@ python -m credit_risk.calibration.runner
 python -m credit_risk.calibration.runner --from-artifacts   # rebuild from the saved validation predictions
 ```
 
+Regenerate the Phase 6 economic study. It verifies the approved checkpoint and every pinned digest, verifies the frozen protocol (or freezes it on the first run), runs the paired bootstrap and every analysis block on the saved validation predictions (about 2 seconds after loading), and rewrites the JSON, the two reports, the five figures and the notebook. It refits nothing and does not read the holdout:
+
+```bash
+python -m credit_risk.economics.runner
+python -m credit_risk.economics.runner --render-only   # rebuild reports, figures and notebook from the stored JSON
+```
+
 Estimators use at most two workers by default. `CREDIT_RISK_MAX_WORKERS` sets a different positive integer, and `credit_risk.resources.bounded_threads` caps the OpenMP and BLAS pools of the running process.
 
 Regenerate the lockfile only when a dependency changes:
@@ -158,7 +170,7 @@ python -m piptools compile --extra dev --generate-hashes --allow-unsafe --output
 - The partition file under `artifacts/` is gitignored. The report stores counts, not the index lists.
 - No holdout score. The account-level out-of-fold probabilities, validation probabilities, outcomes, and isotonic knots are under `artifacts/` and are gitignored. The fitted estimators are not serialized.
 - No credentials. Do not force-add ignored data or secret files.
-- `notebooks/01_exploratory_analysis.ipynb`, `notebooks/02_model_development.ipynb`, and `notebooks/03_probability_calibration.ipynb` record the reports. The calculations live in `src/credit_risk`.
+- `notebooks/01_exploratory_analysis.ipynb`, `notebooks/02_model_development.ipynb`, and `notebooks/03_probability_calibration.ipynb`, and `notebooks/04_economic_decisions.ipynb` record the reports. The calculations live in `src/credit_risk`.
 - Original code is under the MIT license. The dataset remains under CC BY 4.0. Publication of the repository is a later phase.
 
 ## Review order
@@ -168,9 +180,10 @@ python -m piptools compile --extra dev --generate-hashes --allow-unsafe --output
 3. The module docstrings under `features`, `statistics`, `models`, `evaluation`, `calibration`, and `economics`.
 4. `src/credit_risk/models/study.py` and `src/credit_risk/models/cross_validation.py`.
 5. `src/credit_risk/calibration/calibrators.py`, `study.py` and `reports/calibration_protocol.json`.
-6. `tests/test_acceptance.py`, `tests/test_phase4.py`, `tests/test_phase4_closeout.py`, and `tests/test_phase5.py`.
+6. `src/credit_risk/economics/decisions.py`, `protocol.py`, `study.py` and `reports/final_evaluation_protocol.json`.
+7. `tests/test_acceptance.py`, `tests/test_phase4.py`, `tests/test_phase4_closeout.py`, `tests/test_phase5.py`, and `tests/test_phase6.py`.
 
-Phase 6 does not start until the Phase 5 closeout is reviewed. The design and the checksums are in `docs/`.
+Phase 7 does not start until the Phase 6 closeout is reviewed. The final holdout has not been evaluated and is scored once, in Phase 7. The design and the checksums are in `docs/`.
 
 ## Phase 4 results
 
@@ -250,6 +263,33 @@ These are empirical results on the 6,000 validation accounts (1,330 defaults, pr
 - The random forest refit reproduces the stored Phase 4 development refit exactly (apparent log loss difference 0.0). The fitted estimators are not persisted.
 - Holdout rows are dropped when the workbook is loaded and are never indexed by any analytical function. The workbook is read whole into memory before the rows are dropped, as in earlier phases.
 - Account-level validation probabilities, outcomes and isotonic knots are under the gitignored `artifacts/` directory.
+
+## Phase 6 results
+
+These are exploratory, descriptive results on the 6,000 validation accounts, computed from the predictions saved in Phase 5 (no refit, no reselection). The evaluation protocol was frozen before any economic result was computed (`reports/final_evaluation_protocol.json`, SHA-256 `ed4d50d91ea378e773675672aec461ff0f79af01c93590a041c1fc09b3926c2b`). Costs are hypothetical scenario inputs: L is the cost of accepting an account that defaults and C is the cost of rejecting one that would not, with C = 1. The data contain no loss given default or exposure at default.
+
+- **Decision rule.** Accepting minimizes expected cost exactly when `p <= C / (L + C)`. At L = C the threshold is 1/2. The threshold falls from 0.667 at 0.5:1 to 0.048 at 20:1, and the primary random forest accepts 93.3% and 5.7% of validation accounts at those ratios.
+- **H4.** The economic rule and the 0.5 cutoff coincide at 1:1 (zero changed decisions) and differ for 266 (0.5:1) to 4,992 (20:1) of 6,000 accounts at the other ratios. Disagreement is a different question from cost: the realized cost of the economic rule is below that of the 0.5 cutoff, with a paired 95% interval above zero, at the nine ratios other than 1:1.
+- **Benchmarks.** The economic rule has a lower realized cost than accept-all, reject-all and the development-selected constant policy at all ten ratios (the interval against the constant policy is above zero at every ratio).
+- **Value of information.** The model-implied value is nonnegative by construction and largest at 3:1 among the ten ratios. The realized value against the constant policy is reported separately and is not forced to be nonnegative.
+- **Random forest versus logit.** The random forest is cheaper than the isotonic logit benchmark at 3:1 and above (interval above zero) and indistinguishable at 0.5:1 to 2:1. The isotonic benchmark accepts no accounts at 20:1.
+- **Capacity.** A maximum capacity of 25%, 50% or 75% binds in 17 of 30 ratio-capacity pairs. A mandatory quota is reported separately because it can force accounts with positive incremental cost.
+- **Calibration sensitivity.** The four existing recalibrators change at most 107 of 6,000 decisions at any ratio. Log-odds shifts of up to 0.25 change up to 758. A shift is exactly a rescaling of the cost ratio.
+- **Fairness.** A descriptive audit by SEX, AGE, EDUCATION and MARRIAGE (`reports/fairness_assessment.md`). It makes no claim about intent or compliance and implements no group-specific threshold. Acceptance rates, error rates and calibration are reported by group with intervals. Five of 14 reportable groups have a group calibration-discrepancy interval that excludes zero (the two small undocumented-code EDUCATION groups, where the model overstates risk by about 11 to 15 percentage points on 63 and 75 accounts; AGE 30-39; and MARRIAGE married and single). These intervals are unadjusted and the groups within an attribute are not independent.
+- Intervals are paired account bootstrap percentile intervals (1,000 replicates), conditional on fixed predictions, unadjusted for multiplicity. The only pre-specified inferential comparisons are the six holdout comparisons in the manifest. See `reports/economic_decisions.md`.
+
+## Phase 6 amendments to the prospective design
+
+- Thresholds are fixed analytically from the cost ratio. No single ratio and no validation-estimated threshold is selected. Validation cost-minimizing cutoffs are reported only as exploratory hindsight comparisons.
+- Every analysis on the validation sample is exploratory because the validation outcomes and four scenarios were examined in Phase 5. The original H4 is preserved verbatim in the manifest.
+- Added after the freeze (descriptive): the default rate among the accounts that change under H4 against the break-even rate, and the capacity shadow price and marginal account. A sign error in a field recording the cost ratio equivalent to a log-odds shift was corrected before any report was generated.
+- Details: `docs/research_protocol.md` section 15.
+
+## Phase 6 integrity record
+
+- Approved checkpoint `a020008`. All input digests (workbook, partition, development out-of-fold predictions, validation predictions, isotonic knots, Phase 5 results) were verified before the study ran, and the frozen protocol digest is verified on every run.
+- Phase 6 reproduces the stored Phase 5 scenario costs exactly (maximum absolute difference 0.0), and the saved validation outcome vector equals the authorized validation frame.
+- The holdout was not scored or read. Account-level predictions, outcomes and demographic values are not written to any tracked file.
 
 ## Execution environment note
 

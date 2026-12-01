@@ -27,7 +27,7 @@ EXPECTED_COMPONENTS = {
     "credit_risk.models": ("Mathematical model development", "development_cross_validation"),
     "credit_risk.evaluation": ("Model evaluation and calibration", "development_oof_metrics"),
     "credit_risk.calibration": ("Model evaluation and calibration", "validation_calibration"),
-    "credit_risk.economics": ("Economic decision optimization", "not_implemented"),
+    "credit_risk.economics": ("Economic decision optimization", "validation_economic_analysis"),
 }
 
 ROADMAP_PHASES = (
