@@ -18,6 +18,8 @@ Status: the official workbook is stored under `data/raw/` and is not tracked. Ch
 
 The API payload at `https://archive.ics.uci.edu/api/dataset?id=350` confirms the DOI, the instance count, the variable list, and `has_missing_values: no`. That payload has no license field.
 
+The identity facts above (DOI, creator, instance count, introductory paper) and the CC BY 4.0 statement were re-checked against the official API and dataset page on 1 December 2026. The DOI is in the payload field `dataset_doi`.
+
 ## License
 
 On 30 November 2026 the dataset page contained this license statement:

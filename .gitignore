@@ -34,6 +34,8 @@ data/processed/**
 # Serialized models and tabular dumps, wherever they are written
 artifacts/**
 !artifacts/.gitkeep
+*.npz
+*.npy
 *.joblib
 *.pkl
 *.pickle

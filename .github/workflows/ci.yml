@@ -11,6 +11,13 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # Bounded computational resources. The tests never refit the research models.
+  CREDIT_RISK_MAX_WORKERS: "2"
+  OMP_NUM_THREADS: "2"
+  OPENBLAS_NUM_THREADS: "2"
+  MKL_NUM_THREADS: "2"
+
 jobs:
   lint-and-test:
     name: ruff and pytest
@@ -18,10 +25,12 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v7.0.1
+        # actions/checkout v7.0.1, pinned to its commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
       - name: Set up CPython 3.12.6
-        uses: actions/setup-python@v7.1.0
+        # actions/setup-python v7.1.0, pinned to its commit
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.12.6"
 
@@ -31,10 +40,33 @@ jobs:
           python -m pip install --require-hashes -r requirements.lock
           python -m pip install --no-deps --no-build-isolation -e .
 
+      - name: Check installed requirements
+        run: python -m pip check
+
       - name: Ruff
         run: |
           python -m ruff check src tests
           python -m ruff format --check src tests
 
+      # The gitignored research artifacts (account-level predictions, partition membership and
+      # the raw workbook) are not in a checkout. Tests that need them skip with a stated reason.
+      # This job never downloads data, never scores the holdout and never reruns the nested
+      # cross-validation.
       - name: Pytest
-        run: python -m pytest
+        shell: bash
+        run: python -m pytest -ra 2>&1 | tee pytest.log
+
+      - name: Report artifact-dependent skips
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "### Test summary"
+            echo
+            echo "Tests that need the gitignored research artifacts skip on hosted CI by design."
+            echo "The verified empirical results were produced locally, not by this job."
+            echo
+            echo '```'
+            grep -E "^(SKIPPED|=+ .*(passed|failed|skipped|error))" pytest.log || echo "no summary found"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

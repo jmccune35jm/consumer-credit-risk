@@ -224,9 +224,14 @@ def test_gitignore_keeps_source_docs_and_directory_markers(
 def test_ci_installs_the_lockfile_and_runs_ruff_and_pytest(project_root: Path) -> None:
     workflow = (project_root / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     required = (
-        "actions/checkout@v7.0.1",
-        "actions/setup-python@v7.1.0",
+        # Actions are pinned to the commits of v7.0.1 and v7.1.0, which tags can move away from.
+        "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
         'python-version: "3.12.6"',
+        "python -m pip check",
+        'CREDIT_RISK_MAX_WORKERS: "2"',
+        'OMP_NUM_THREADS: "2"',
+        "-ra",
         "requirements.lock",
         "--require-hashes",
         "--no-build-isolation",
@@ -238,6 +243,16 @@ def test_ci_installs_the_lockfile_and_runs_ruff_and_pytest(project_root: Path) -
     for snippet in required:
         assert snippet in workflow
     assert "pull_request_target" not in workflow
+    # No private credentials, no data download, no holdout scoring, no expensive experiment.
+    for forbidden in (
+        "secrets.",
+        "credit_risk.data.credit_cards",
+        "credit_risk.holdout",
+        "credit_risk.models.report",
+        "credit_risk.calibration.runner",
+        "credit_risk.economics.runner",
+    ):
+        assert forbidden not in workflow, forbidden
 
 
 def test_lockfile_contains_ubuntu_wheels_for_the_ci_interpreter(project_root: Path) -> None:

@@ -1,6 +1,6 @@
 # Roadmap
 
-Phase 1 was conditionally approved. Phase 2 was approved. Phase 3 was accepted and the development-sample probability models of Phase 4 followed. Phase 4 was approved at commit `c2d4d7e`. Phase 5 (calibration and validation-sample evaluation) was approved at commit `a020008`. Phase 6 (economic decisions, policy sensitivity and fairness assessment) was approved at commit `ff71e11`. The final holdout evaluation (designated Phase 7) was executed once under the frozen specification and approved at commit `6054c80` (`docs/research_protocol.md` section 16). The engineering closeout (Phase 7B, section 17) is complete locally and awaits human review before any publication step.
+Phase 1 was conditionally approved. Phase 2 was approved. Phase 3 was accepted and the development-sample probability models of Phase 4 followed. Phase 4 was approved at commit `c2d4d7e`. Phase 5 (calibration and validation-sample evaluation) was approved at commit `a020008`. Phase 6 (economic decisions, policy sensitivity and fairness assessment) was approved at commit `ff71e11`. The final holdout evaluation (designated Phase 7) was executed once under the frozen specification and approved at commit `6054c80` (`docs/research_protocol.md` section 16). The engineering closeout (Phase 7B, section 17) was approved at commit `66e770b`. Phase 7 is closed through a human-approved scope amendment to its clean-environment criterion (see Phase 7 below). Phase 8A, the public repository preparation and publication readiness review (`docs/research_protocol.md` section 18), is complete locally. No remote exists and nothing has been published.
 
 Each phase below has an exit condition. An exit condition is a gate on the work, not a result that has already been produced.
 
@@ -147,7 +147,7 @@ Exit criteria:
 
 ## Phase 7 — Testing and documentation
 
-Status: two of three exit criteria met and one open by design, awaiting human review. The final holdout evaluation, which the Phase 5 and Phase 6 exit criteria defer, was assigned to the human-designated Phase 7 and is recorded in `docs/research_protocol.md` section 16. The engineering closeout (Phase 7B) is recorded in section 17. The clean-environment criterion stays open because a clean environment was verified for installation, lint and the full test suite, but the locked empirical pipeline (including the roughly 54-minute nested cross-validation) was not rerun from raw data there.
+Status: complete. Phase 7B was approved at commit `66e770b`, and the third exit criterion was closed on 1 December 2026 through the human-approved scope amendment recorded under the exit criteria below. The final holdout evaluation, which the Phase 5 and Phase 6 exit criteria defer, was assigned to the human-designated Phase 7 and is recorded in `docs/research_protocol.md` section 16. The engineering closeout is recorded in section 17.
 
 Entry condition: Phase 6 exit criteria met.
 
@@ -157,11 +157,20 @@ Exit criteria:
 
 - [x] Estimator tests cover likelihood, leakage, calibration fit partition, and the cost threshold (`tests/test_closeout.py`, with the cost threshold and leakage controls in the Phase 4 to 7 tests; 354 tests in total)
 - [x] README distinguishes definitions, assumptions, and empirical results
-- [ ] A clean environment can rerun the locked pipeline. Verified in a clean environment: locked install, `pip check`, imports, Ruff, entry points, notebooks, the full test suite, data acquisition with checksums, partition reconstruction and regeneration of every report from stored artifacts. Not performed: the full end-to-end empirical rerun from raw data. A human decides whether this criterion is closed as stated or requires that rerun.
+- [x] A clean environment can rerun the locked pipeline, as amended below.
+
+**Scope amendment to the clean-environment criterion (human-approved, 1 December 2026).** The criterion as first written asked for a clean-environment rerun of the locked pipeline. The approved scope for this portfolio release is narrower, and the criterion is closed on that scope. The six categories are kept apart:
+
+- Verified: clean-environment installation from the hash-pinned lockfile (CPython 3.12.6, `pip check`, imports, Ruff, entry points, notebooks).
+- Verified: automated tests (354 tests pass in the project environment and in the clean environment).
+- Verified: dataset acquisition from the official source with checksum verification, and exact reconstruction of the partition.
+- Verified: empirical artifact integrity (every stored result, digest and the evaluation receipt).
+- Verified: report regeneration from the stored artifacts.
+- Not performed: a full clean-environment empirical rerun (the nested cross-validation and every later stage from raw data). The project does not claim that the complete empirical pipeline was independently reproduced in a clean environment.
 
 ## Phase 8 — GitHub publication
 
-Status: not started.
+Status: Phase 8A (public repository preparation and publication readiness review) is complete locally. Phase 8B (creating the remote, pushing, and hosted continuous integration) has not started. No remote exists.
 
 Entry condition: Phase 7 exit criteria met, and a human has agreed to publish.
 
@@ -169,8 +178,8 @@ Inspect the history for data files, credentials, and model artifacts before the 
 
 Exit criteria:
 
-- [ ] History reviewed for secrets, raw data, and artifacts
-- [ ] MIT code license and CC BY 4.0 dataset license remain separate in the published tree
+- [x] History reviewed for secrets, raw data, and artifacts (Phase 8A, all reachable commits; to be repeated on the exact commits that are pushed)
+- [x] MIT code license and CC BY 4.0 dataset license remain separate in the published tree
 - [ ] Remote created only after that review
 - [ ] Hosted continuous integration green
-- [ ] README status matches the committed empirical record
+- [x] README status matches the committed empirical record (checked against the machine-readable results by `tests/test_closeout.py`)

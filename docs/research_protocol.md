@@ -399,3 +399,47 @@ The checks fall into four categories.
 ### 17.4 Documentation
 
 The README, roadmap, protocol, `reports/research_summary.md`, `reports/final_evaluation.md` and `reports/model_card.md` now state the interpretation limits identically. The reports are generated from the ten shared statements, and a test checks them against the machine-readable result. The README gained a definitions, assumptions and results section and the data acquisition command. Wording that read "H3 not applicable" now reads "H3 was not demonstrated".
+
+## 18. Phase 8A publication readiness record
+
+Phase 8A prepared the repository for publication. It changed no model, methodology, threshold, calibrator, demographic definition or computed result, did not score the holdout again, did not rerun the nested cross-validation, and created no remote. It started from commit `66e770b`, which the human review approved.
+
+### 18.1 Phase 7 closure
+
+The clean-environment criterion of the Phase 7 roadmap was closed through a human-approved scope amendment (`docs/roadmap.md`, Phase 7). Verified: clean-environment installation, automated tests, dataset acquisition and partition reconstruction, empirical artifact integrity, and report regeneration from stored artifacts. Not performed: a full clean-environment empirical rerun. The project does not claim that the complete empirical pipeline was independently reproduced in a clean environment.
+
+### 18.2 Integrity
+
+The frozen protocol, the bootstrap amendment, the evaluation configuration, the receipt and the final result are unchanged from `66e770b`. The receipt digest remains `85bd03379169670d7ca7c61ed53580a0666356d8f0940c60c11f3ad8c2d46c01`.
+
+### 18.3 Git history review
+
+The review covered every reachable object (one branch, no tags or other refs, no stash, no unreachable objects) and the contents of every historical blob, not only the working tree.
+
+- No private keys, credentials, authentication tokens or secret-like assignments in any commit. No personal filesystem paths and no email address other than the GitHub noreply address in any file or commit message.
+- No raw data, spreadsheet, archive, array, serialized model, database or other binary file. The only binary blobs are the 26 report figures, which are aggregate plots.
+- No account-level content: the longest list in any tracked JSON or notebook has 169 elements (a correlation table), and no tracked file has per-account keys. Notebook outputs are short summaries.
+- The largest blob is 1.1 MB (`reports/final_evaluation.json`, aggregates only). The repository is about 5 MB.
+- All eight commits have the same author and committer, `Joseph McCune` with the GitHub noreply address already configured in the repository. No identity was created or changed.
+- The words "employer" and "proprietary" appear only in statements that the project does not use employer or proprietary data.
+
+The review must be repeated on the exact commits that will be pushed, and the history was not rewritten.
+
+### 18.4 Licensing and attribution
+
+`LICENSE` is the MIT License for original code and documentation and states that it does not cover the dataset. The dataset (UCI id 350, creator I-Cheng Yeh, DOI 10.24432/C55S3H, 30,000 instances) is licensed by its creator under CC BY 4.0, which the official UCI dataset page states. These facts were re-checked against the official UCI page and API on 1 December 2026 (`docs/data_provenance.md`). The dataset is not tracked and is not redistributed, and the README says the project is independent of the dataset creator and UCI.
+
+### 18.5 Hosted continuous integration readiness
+
+The workflow (`.github/workflows/ci.yml`) targets `ubuntu-latest` with CPython 3.12.6. It installs `requirements.lock` with `--require-hashes`, runs `pip check`, Ruff check, Ruff format check and pytest, uses no credentials or external services, bounds workers and threads to two, pins both actions to commits, and writes the skip reasons of the artifact-dependent tests to the job summary. It does not download data, score the holdout or rerun any experiment, and a test forbids those commands. A download of every locked package for Linux x86-64 and CPython 3.12 with hash checking succeeded from a macOS machine, which shows that hash-matched Linux wheels exist for all 34 locked packages and that no source build is needed. It does not show that the code runs on Linux, and the workflow has not yet executed. Whether it passes is not claimed until it has run on GitHub. The numerical results were produced on macOS.
+
+### 18.6 Recommended publication metadata
+
+Recommendations only. No repository or release was created.
+
+- Repository name: `consumer-credit-risk`, which matches the package and the checkout directory.
+- Description: "Reproducible consumer credit default modeling: calibrated probabilities, cost-based accept/reject thresholds and a frozen-protocol holdout evaluation on the UCI Taiwan credit-card data. Research project, not a production model."
+- Topics: `credit-risk`, `probability-of-default`, `machine-learning`, `model-calibration`, `scikit-learn`, `random-forest`, `statistics`, `bootstrap`, `decision-theory`, `reproducible-research`, `fairness`, `python`.
+- Initial release tag: `v0.1.0`, which matches `pyproject.toml`, applied to the commit on which hosted CI first passes.
+- Release notes: first public release of a research portfolio project. States the 30,000-record split (18,000 development, 6,000 validation, 6,000 holdout), the holdout results of the random forest (ROC AUC 0.7784, log loss 0.4338, Brier 0.1367), the six of six supported frozen comparisons with Bonferroni-adjusted intervals, the interpretation limits, the verified and unperformed reproducibility checks, and the MIT and CC BY 4.0 licensing. It does not describe the model as production-ready and links the model card.
+
