@@ -145,6 +145,21 @@ def test_package_metadata_declares_the_mit_license_and_no_maturity_classifier(
     assert not any(c.startswith("Development Status") for c in declared["classifiers"])
     assert not any(c.startswith("License ::") for c in declared["classifiers"])
     assert "cost-sensitive decision optimization" in declared["description"]
+    assert declared["urls"] == {
+        "Repository": "https://github.com/jmccune35jm/consumer-credit-risk",
+        "Issues": "https://github.com/jmccune35jm/consumer-credit-risk/issues",
+    }
+
+
+def test_readme_badge_points_at_the_ci_workflow_on_main(project_root: Path) -> None:
+    readme = (project_root / "README.md").read_text(encoding="utf-8")
+    workflow = "https://github.com/jmccune35jm/consumer-credit-risk/actions/workflows/ci.yml"
+    assert f"[![ci]({workflow}/badge.svg?branch=main)]({workflow})" in readme
+    assert (project_root / ".github" / "workflows" / "ci.yml").exists()
+    # Wording that would be wrong before or after the tag exists must not be in the final docs.
+    notes = (project_root / "docs" / "release_notes_v1.0.0.md").read_text(encoding="utf-8")
+    for text in (readme, notes):
+        assert "Planned release" not in text and "has not been created" not in text
 
 
 def test_pyproject_declares_phase1_dependencies(project_root: Path) -> None:

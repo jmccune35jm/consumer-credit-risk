@@ -29,6 +29,10 @@ dependencies = [
     "threadpoolctl>=3.5,<4",
 ]
 
+[project.urls]
+Repository = "https://github.com/jmccune35jm/consumer-credit-risk"
+Issues = "https://github.com/jmccune35jm/consumer-credit-risk/issues"
+
 [project.optional-dependencies]
 dev = [
     "pytest>=8.3",

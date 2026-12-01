@@ -500,3 +500,18 @@ This was a test-isolation defect and a checkout-depth gap. It was not a defect i
 
 No research record, empirical result, report, notebook, prediction or dependency changed. Whether the corrected workflow passes is not claimed until it has run on GitHub.
 
+## 22. Phase 8B.3 final release preparation record
+
+Phase 8B.3 changed no model, methodology, threshold, calibrator, demographic definition or computed result, did not refit a model, score the holdout, regenerate predictions or repeat an experiment, and did not change a dependency. It started from commit `80ac6bb`, which the human review approved.
+
+### 22.1 Hosted CI success
+
+The hosted workflow completed successfully at commit `80ac6bb` (workflow run 3, Ubuntu 24.04, CPython 3.12.6, job `ruff and pytest`). The success was confirmed from the GitHub Actions page and its screenshot, which shows the workflow and job status, the durations and the presence of the skip report, but not the full pytest totals. The exact hosted totals are therefore not recorded as verified. The totals expected for an artifact-free checkout at that commit, and measured in artifact-free local clones, were 341 passed and 16 skipped, and the full suite with the stored artifacts was 357 tests. The release-preparation commit adds one test (358 in total, 342 passed and 16 skipped without artifacts). The two earlier failures (sections 20 and 21) stay on record as written. The hosted run checks lint, formatting and the tests. It did not rerun the empirical pipeline, and no claim is made that the empirical pipeline was reproduced on Linux.
+
+### 22.2 Changes
+
+- The README carries the GitHub Actions status badge for `ci.yml` on `main`, linked to the workflow. The badge may not render for visitors until the repository is public.
+- `pyproject.toml` declares the repository and issues URLs. The version (1.0.0), the MIT license metadata and the dependencies are unchanged, and the CC BY 4.0 dataset attribution remains separate.
+- The README and the release notes use version wording that is accurate before and after tagging. They state that version 1.0.0 describes the completed research study and is not a claim of production readiness, and they do not say that a tag or release exists. All ten interpretation limits are unchanged.
+- The release gate stays as agreed: the tag goes on a commit that has passed hosted CI, so the commit that carries these changes must pass hosted CI before it is tagged.
+

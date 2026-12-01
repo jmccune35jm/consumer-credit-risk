@@ -1,6 +1,6 @@
 # Release notes: v1.0.0
 
-Planned release version. The tag has not been created. v1.0.0 marks the completed research study: the version describes the state of the research, not production readiness.
+Version 1.0.0 marks the completed research study. The version describes the state of the research, not production readiness.
 
 **Consumer Credit Risk Modeling & Economic Decision Optimization.** Reproducible quantitative credit risk research combining econometrics, machine learning, probability calibration assessment, and cost-sensitive decision optimization.
 
@@ -33,9 +33,10 @@ Planned release version. The tag has not been created. v1.0.0 marks the complete
 
 ## Verification status
 
-- Verified: clean-environment installation from the hash-pinned lockfile, the full test suite (355 tests), dataset acquisition and partition reconstruction, empirical artifact integrity, and report regeneration from stored artifacts.
+- Verified: clean-environment installation from the hash-pinned lockfile, the full test suite (358 tests), dataset acquisition and partition reconstruction, empirical artifact integrity, and report regeneration from stored artifacts.
 - Not performed: a full clean-environment rerun of the empirical pipeline. This was an approved scope decision for this release.
-- Not yet passed: hosted continuous integration on GitHub. The first run failed at Python setup because of a runner image change, and the second failed one test that depended on a shallow checkout. The workflow now pins Ubuntu 24.04 and fetches full history. No hosted pass is claimed.
+- Verified: the hosted GitHub Actions workflow (Ubuntu 24.04, CPython 3.12.6: hash-pinned install, `pip check`, Ruff, format check and pytest on an artifact-free checkout) completed successfully on commit `80ac6bb`. Two earlier hosted runs had failed for reasons that were corrected: a runner image change and a test that depended on a shallow checkout (`docs/research_protocol.md` sections 20 and 21). Artifact-dependent tests are skipped on the hosted runner and the skips are reported in the run summary. The README badge shows the current state of the workflow.
+- Not performed: a rerun of the empirical pipeline on Linux. The hosted run checks the code and tests, not the empirical results.
 - The numerical results were produced on macOS with CPython 3.12.6.
 
 ## Licensing and data

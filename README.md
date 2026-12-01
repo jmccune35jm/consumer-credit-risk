@@ -1,10 +1,12 @@
 # Consumer Credit Risk Modeling & Economic Decision Optimization
 
+[![ci](https://github.com/jmccune35jm/consumer-credit-risk/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jmccune35jm/consumer-credit-risk/actions/workflows/ci.yml)
+
 A reproducible study of next-month default for credit-card accounts. It estimates calibrated probabilities of default, turns them into accept/reject decisions with an explicit cost-based threshold, and tests those decisions on a final holdout under a protocol that was frozen before the holdout was scored.
 
 > **Research portfolio project, not a production credit model.** It uses one public 2005 Taiwanese card portfolio and hypothetical costs. It does not demonstrate real financial savings, regulatory compliance, causal effects or out-of-time performance. See [Research limitations](#research-limitations).
 
-Planned release version: **v1.0.0**, a completed research release and not a claim of production readiness. Release notes are in [`docs/release_notes_v1.0.0.md`](docs/release_notes_v1.0.0.md).
+Release version: **1.0.0**, which describes the completed research study and is not a claim of production readiness. Release notes are in [`docs/release_notes_v1.0.0.md`](docs/release_notes_v1.0.0.md).
 
 ## Key results
 
@@ -173,7 +175,7 @@ python -m pytest
 
 Tests that need the gitignored research artifacts (account-level predictions and the partition file) skip with a stated reason in a fresh checkout. The numerical results were produced on macOS with CPython 3.12.6.
 
-What has been verified: installation from the lockfile in a clean environment, the full test suite, dataset acquisition and partition reconstruction, the integrity of every stored empirical artifact, and regeneration of every report from the stored artifacts. What has not: a full clean-environment rerun of the empirical pipeline (the roughly 55-minute nested cross-validation and every later stage from raw data), and a hosted continuous-integration run on Linux. Details and all commands are in [`docs/reproducibility.md`](docs/reproducibility.md).
+What has been verified: installation from the lockfile in a clean environment, the full test suite, dataset acquisition and partition reconstruction, the integrity of every stored empirical artifact, regeneration of every report from the stored artifacts, and a successful hosted GitHub Actions run on Linux (Ubuntu 24.04, CPython 3.12.6) of the lint, formatting and test workflow on an artifact-free checkout. What has not: a full clean-environment rerun of the empirical pipeline (the roughly 55-minute nested cross-validation and every later stage from raw data), on any platform. The hosted run checks the code and the tests. It does not reproduce the empirical results. The badge at the top shows the current state of that workflow. Details and all commands are in [`docs/reproducibility.md`](docs/reproducibility.md).
 
 ## Licensing and attribution
 
