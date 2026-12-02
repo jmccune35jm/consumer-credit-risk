@@ -25,7 +25,7 @@ The six confirmatory comparisons are the only inferential claims in the project.
 
 ## Overview
 
-This study keeps three questions separate: what is the probability that an account defaults, how well calibrated is that probability, and what action is best at a stated cost. A probability is not a decision, and a rank statistic such as AUC is not a calibrated probability.
+This study evaluates three separate questions: what is the probability that an account defaults, how well calibrated is that probability, and what action is best at a stated cost. A probability is not a decision, and a rank statistic such as AUC is not a calibrated probability.
 
 **Research objectives.**
 
