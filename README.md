@@ -25,7 +25,7 @@ The six confirmatory comparisons are the only inferential claims in the project.
 
 ## Overview
 
-The project keeps three questions separate: what is the probability that an account defaults, how well calibrated is that probability, and what action is best at a stated cost. A probability is not a decision, and a rank statistic such as AUC is not a calibrated probability.
+This study keeps three questions separate: what is the probability that an account defaults, how well calibrated is that probability, and what action is best at a stated cost. A probability is not a decision, and a rank statistic such as AUC is not a calibrated probability.
 
 **Research objectives.**
 
@@ -161,7 +161,7 @@ pyproject.toml, requirements.lock, .python-version   Package metadata and the ha
 
 ## Installation and reproducibility
 
-The project needs CPython 3.12 (developed on 3.12.6). The locked environment installs with hash checking:
+This study needs CPython 3.12 (developed on 3.12.6). The locked environment installs with hash checking:
 
 ```bash
 python3.12 -m venv .venv
